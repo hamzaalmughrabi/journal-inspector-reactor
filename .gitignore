@@ -1,0 +1,63 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+venv/
+.env
+.venv
+env/
+ENV/
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Databases & data
+*.sqlite3
+*.db
+*.csv
+*.joblib
+*.tar.gz
+*.zip
+*.txt
+
+# Specific to project
+!requirements.txt
+!keys.txt
+temp_resp.json
+resp.json
+debug_author_api.log
+resume.log
+
+# Testing
+.pytest_cache/
+htmlcov/
+.tox/
+.coverage
+.cache
+nosetests.xml
+coverage.xml
+
+# macOS
+.DS_Store

@@ -1,0 +1,220 @@
+\documentclass[a4paper,11pt]{article}
+
+% --- Essential Packages ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{geometry}
+\usepackage[table]{xcolor}
+\usepackage{hyperref}
+\usepackage{titlesec}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{longtable}
+\usepackage{enumitem}
+
+% --- Layout & Geometry ---
+\geometry{margin=0.75in, headheight=14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\color{AcademicBlue}\bfseries Zarqa University: Forensic Metric Encyclopedia}
+\rhead{\color{AcademicBlue}\thepage}
+
+% --- Premium Color Palette ---
+\definecolor{AcademicBlue}{HTML}{1B4F72}
+\definecolor{MetricGold}{HTML}{B7950B}
+\definecolor{RigorDark}{HTML}{2E4053}
+\definecolor{DataGreen}{HTML}{1D8348}
+\definecolor{RiskRed}{HTML}{943126}
+
+% --- Header Styling ---
+\titleformat{\section}{\Large\bfseries\color{AcademicBlue}}{\thesection}{1em}{}[\titlerule]
+\titleformat{\subsection}{\large\bfseries\color{RigorDark}}{\thesubsection}{1em}{}
+
+% --- Document Metadata ---
+\title{\Huge \textbf{The Forensic Metric Encyclopedia}\\ \Large \color{AcademicBlue} Academic Foundations of the Intellectual Repository Guard}
+\author{
+    \textbf{Hamza AL-mughrabi} \\
+    \textit{} \\
+    \large Zarqa University
+}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+
+\section{Metric Categories}
+
+% --- CATEGORY 1 ---
+\subsection{Category I: Volume Dynamics \& Velocity (M1--M6)}
+
+\begin{tcolorbox}[colback=MetricGold!5, colframe=MetricGold, title=M1: Publication Growth Rate (G)]
+    \textbf{Formal Name:} Relative Growth Rate (RGR) / Annual Percentage Growth. \\
+    \textbf{Equation:} $G_t = \frac{P_t - P_{t-1}}{P_{t-1}}$ \\
+    \textbf{IEEE Reference:} D. J. de Solla Price, \textit{Little Science, Big Science}. New York, NY, USA: Columbia Univ. Press, 1963. \\
+    \textbf{Justification:} Quantifies first-order velocity of output scaling; identifies hyper-growth phases.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=MetricGold!5, colframe=MetricGold, title=M2: Publication Acceleration (A)]
+    \textbf{Formal Name:} Second Derivative of Volume Growth. \\
+    \textbf{Equation:} $A_t = G_t - G_{t-1}$ \\
+    \textbf{IEEE Reference:} D. J. de Solla Price, \textit{Little Science, Big Science}. New York, NY, USA: Columbia Univ. Press, 1963. \\
+    \textbf{Justification:} Detects non-linear shifts in scaling, indicative of "Pulsing" submission patterns.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=MetricGold!5, colframe=MetricGold, title=M3: Explosion Score (ES)]
+    \textbf{Formal Name:} Historical Median Deviation Factor. \\
+    \textbf{Equation:} $ES = \frac{P_{curr}}{Median(P_{hist})}$ \\
+    \textbf{IEEE Reference:} V. Mach{\'a}{\v{c}}ek and M. Srholec, "Predatory Publishing in {Scopus}: Evidence on Cross-Country Differences," \textit{Scientometrics}, vol. 126, no. 3, pp. 1897--1921, Mar. 2021. doi: 10.1007/s11192-020-03852-4. \\
+    \textbf{Justification:} Off-median anomaly detection used to isolate radical year-over-year spikes.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=MetricGold!5, colframe=MetricGold, title=M4: Field-Normalized Explosion ($ES_f$)]
+    \textbf{Formal Name:} Disciplinary Relative Volume. \\
+    \textbf{Equation:} $ES_f = \frac{P_{curr}}{FieldMedian}$ \\
+    \textbf{IEEE Reference:} L. Bornmann and H. D. Daniel, "What do citation counts measure? A review of studies on citing behavior," \textit{J. Doc.}, vol. 64, no. 1, pp. 45--80, 2008. doi: 10.1108/00220410810844154. \\
+    \textbf{Justification:} Benchmarks journal volume against disciplinary norms (e.g., Physics vs. Humanities).
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=MetricGold!5, colframe=MetricGold, title=M5: Volatility ($\sigma_{norm}$)]
+    \textbf{Formal Name:} Coefficient of Variation (CV). \\
+    \textbf{Equation:} $\sigma_{norm} = \frac{\sqrt{\frac{1}{N}\sum(P_i - \mu)^2}}{\mu}$ \\
+    \textbf{IEEE Reference:} B. Everitt, \textit{The Cambridge Dictionary of Statistics}, 2nd ed. Cambridge, U.K.: Cambridge Univ. Press, 2002. \\
+    \textbf{Justification:} Standardizes variance relative to the mean; high CV signals unstable peer-review workflows.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=MetricGold!5, colframe=MetricGold, title=M6: Volume Shock (S)]
+    \textbf{Formal Name:} Peak-to-Trough Amplitude Ratio. \\
+    \textbf{Equation:} $S = \frac{\max(P_{3Y})}{\min(P_{3Y})}$ \\
+    \textbf{IEEE Reference:} C. Shen and B. C. Björk, "‘Predatory’ open access: a longitudinal study of article volumes and market characteristics," \textit{BMC Med.}, vol. 13, no. 1, p. 230, Oct. 2015. doi: 10.1186/s12916-015-0469-5. \\
+    \textbf{Justification:} Detects sudden expansions that exceed sustainable academic peer-review capacity.
+\end{tcolorbox}
+
+% --- CATEGORY 2 ---
+\subsection{Category II: Citation Intelligence \& Discrepancy (M7--M12)}
+
+\begin{tcolorbox}[colback=DataGreen!5, colframe=DataGreen, title=M7: OLS Slope ($\beta_{norm}$)]
+    \textbf{Formal Name:} Simple Linear Regression Coefficient ($\beta_1$). \\
+    \textbf{Equation:} $\hat{\beta} = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sum (x_i - \bar{x})^2}$ \\
+    \textbf{IEEE Reference:} J. M. Wooldridge, \textit{Introductory Econometrics: A Modern Approach}, 5th ed. Mason, OH, USA: South-Western Cengage Learning, 2012. \\
+    \textbf{Justification:} Identifies the long-term deterministic trend of a journal's publication trajectory.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=DataGreen!5, colframe=DataGreen, title=M8: Coverage Indexing Ratio (CR)]
+    \textbf{Formal Name:} Continuity Index / Indexing Persistence. \\
+    \textbf{Equation:} $CR = \frac{Y_{active}}{Y_{total}}$ \\
+    \textbf{IEEE Reference:} Cabell's International, "Predatory Reports Criteria v1.1," \textit{Cabell's Scholarly Analytics}, Beaumont, TX, USA, 2019. [Online]. Available: https://www.cabells.com. \\
+    \textbf{Justification:} Identifies gaps in indexing history, which often signal administrative or ethical reviews.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=DataGreen!5, colframe=DataGreen, title=M9: Citation Lag (Divergence)]
+    \textbf{Formal Name:} Decoupling Index / Impact Divergence. \\
+    \textbf{Equation:} $D = G_{pubs} - G_{cite}$ \\
+    \textbf{IEEE Reference:} L. Waltman, "A review of the literature on citation impact indicators," \textit{J. Informetr.}, vol. 10, no. 2, pp. 365--391, May 2016. doi: 10.1016/j.joi.2016.02.007. \\
+    \textbf{Justification:} Quantifies the discrepancy between volume growth and scholarly reception.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=DataGreen!5, colframe=DataGreen, title=M10: Impact Trend ($\beta_{cite}$)]
+    \textbf{Formal Name:} {CiteScore} Trajectory / Normalized Impact Slope. \\
+    \textbf{Equation:} $\beta_{cite} = \frac{\sum (x_i - \bar{x})(C_i - \bar{C})}{\sum (x_i - \bar{x})^2}$ \\
+    \textbf{IEEE Reference:} H. F. Moed, \textit{Citation Analysis in Research Evaluation}. Dordrecht, Netherlands: Springer, 2005. doi: 10.1007/1-4020-3714-7. \\
+    \textbf{Justification:} Monitors whether a journal's relevance is growing or collapsing alongside its volume.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=DataGreen!5, colframe=DataGreen, title=M11: Citation per Paper (CPP)]
+    \textbf{Formal Name:} Average Citation Rate (ACR). \\
+    \textbf{Equation:} $CPP = \frac{\sum Citations}{\sum Publications}$ \\
+    \textbf{IEEE Reference:} L. Bornmann and H. D. Daniel, "What do citation counts measure? A review of studies on citing behavior," \textit{J. Doc.}, vol. 64, no. 1, pp. 45--80, 2008. doi: 10.1108/00220410810844154. \\
+    \textbf{Justification:} Fundamental metric for baseline impact quality assessment.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=DataGreen!5, colframe=DataGreen, title=M12: Citation Velocity Gap (CVG)]
+    \textbf{Formal Name:} Asynchronous Growth Divergence Delta. \\
+    \textbf{Equation:} $CVG = \Delta Slope(P, C)$ \\
+    \textbf{IEEE Reference:} L. Waltman, "A review of the literature on citation impact indicators," \textit{J. Informetr.}, vol. 10, no. 2, pp. 365--391, May 2016. doi: 10.1016/j.joi.2016.02.007. \\
+    \textbf{Justification:} Specialized indicator for identifying volume acceleration without parallel impact scaling.
+\end{tcolorbox}
+
+% --- CATEGORY 3 ---
+\subsection{Category III: Structural \& Temporal Risk (M13--M18)}
+
+\begin{tcolorbox}[colback=RiskRed!5, colframe=RiskRed, title=M13: Temporal Pattern Score (TPS)]
+    \textbf{Formal Name:} Inter-publication Entropy / Interval Variation Coefficient. \\
+    \textbf{Equation:} $TPS = \frac{\sigma_{\Delta t}}{\mu_{\Delta t}}$ \\
+    \textbf{IEEE Reference:} V. Mach{\'a}{\v{c}}ek and M. Srholec, "Predatory Publishing in {Scopus}: Evidence on Cross-Country Differences," \textit{Scientometrics}, vol. 126, no. 3, pp. 1897--1921, Mar. 2021. doi: 10.1007/s11192-020-03852-4. \\
+    \textbf{Scientific Justification:} Algorithmic detection of "Batch Publishing" sequences (Pulsing). Significant shifts in the entropy of inter-publication intervals ($\Delta t$) indicate non-organic submission queues and bypassed review cycles.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=RiskRed!5, colframe=RiskRed, title=M14: Citation Integrity (Clusters)]
+    \textbf{Formal Name:} Seminality Index Anomaly / Top-Cite Concentration. \\
+    \textbf{Equation:} $IF(P > 500 \text{ AND } AvgTopCite < 1.0)$ \\
+    \textbf{IEEE Reference:} A. Grudniewicz \textit{et al.}, "Predatory journals: no definition, no defence," \textit{Nature}, vol. 576, no. 7786, pp. 210--212, Dec. 2019. doi: 10.1038/d41586-019-03759-y. \\
+    \textbf{Scientific Justification:} Isolates high-volume journals that lack scholarly impact in their top-tier output.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=RiskRed!5, colframe=RiskRed, title=M15: Indexing Lifetime ($\lambda$)]
+    \textbf{Formal Name:} Serial Longevity / Indexing Age. \\
+    \textbf{Equation:} $\lambda = Year_{max} - Year_{min} + 1$ \\
+    \textbf{IEEE Reference:} H. F. Moed, \textit{Citation Analysis in Research Evaluation}. Dordrecht, Netherlands: Springer, 2005. doi: 10.1007/1-4020-3714-7. \\
+    \textbf{Scientific Justification:} Statistically, younger/newly-indexed journals are more vulnerable to predatory capture.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=RiskRed!5, colframe=RiskRed, title=M16: Newborn Volume Spike (NVS)]
+    \textbf{Formal Name:} Early-Career Hyper-Expansion. \\
+    \textbf{Equation:} $IF(\lambda < 3 \text{ AND } P > 1000)$ \\
+    \textbf{IEEE Reference:} C. Shen and B. C. Björk, "‘Predatory’ open access: a longitudinal study of article volumes and market characteristics," \textit{BMC Med.}, vol. 13, no. 1, p. 230, Oct. 2015. doi: 10.1186/s12916-015-0469-5. \\
+    \textbf{Scientific Justification:} Core characteristic of the "Pop-up Paper Mill" business model.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=RiskRed!5, colframe=RiskRed, title=M17: Special Issue Density (SID)]
+    \textbf{Formal Name:} Special/Regular Issue Output Ratio. \\
+    \textbf{Equation:} $SID = Count(SI) / Year$ \\
+    \textbf{IEEE Reference:} C. Petrou, "Guest Post: The Growth of Special Issues," \textit{The Scholarly Kitchen}, Sep. 2020. [Online]. Available: https://scholarlykitchen.sspnet.org. \\
+    \textbf{Scientific Justification:} Excessive reliance on Special Issues is a proxy for reduced editorial oversight.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=RiskRed!5, colframe=RiskRed, title=M18: Publisher Portfolio Risk (PPR)]
+    \textbf{Formal Name:} Institutional Contagion Factor / Umbrella De-indexing Ratio. \\
+    \textbf{Equation:} $PPR = \sum de\_indexed(Publisher) / N$ \\
+    \textbf{IEEE Reference:} Cabell's International, "Predatory Reports Criteria v1.1," \textit{Cabell's Scholarly Analytics}, Beaumont, TX, USA, 2019. [Online]. Available: https://www.cabells.com. \\
+    \textbf{Scientific Justification:} Quantifies risk based on the de-indexing history of sister journals.
+\end{tcolorbox}
+
+% --- CATEGORY 4 ---
+\subsection{Category IV: Decision Engine \& Risk Fusion (M19--M22)}
+
+\begin{tcolorbox}[colback=MetricGold!5, colframe=MetricGold, title=M19: Data Density Confidence (C)]
+    \textbf{Formal Name:} Sample Size Reliability Coefficient. \\
+    \textbf{Equation:} $C = \min(1.0, N / 8)$ \\
+    \textbf{IEEE Reference:} B. Everitt, \textit{The Cambridge Dictionary of Statistics}, 2nd ed. Cambridge, U.K.: Cambridge Univ. Press, 2002. \\
+    \textbf{Scientific Justification:} Weights findings based on the depth of available longitudinal data.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=MetricGold!5, colframe=MetricGold, title=M20: Reputation Damping (D)]
+    \textbf{Formal Name:} Bayesian Prior Regularization / Elite Weighting. \\
+    \textbf{Equation:} $H_{final} = H \times 0.3$ \\
+    \textbf{IEEE Reference:} J. P. A. Ioannidis, "Why most published research findings are false," \textit{PLoS Med.}, vol. 12, no. 10, p. e1001892, Oct. 2015. doi: 10.1371/journal.pmed.0020124. \\
+    \textbf{Scientific Justification:} Prevents False Positives for established, high-volume legitimate publishers. A fixed institutional damping factor of 0.3 is applied as a regularization penalty to the risk probability for journals identified within the "Famous Publishers" registry.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=MetricGold!5, colframe=MetricGold, title=M21: Machine Learning Risk Probability ($P_{ml}$)]
+    \textbf{Formal Name:} Logistic-Calibrated Classification Probability. \\
+    \textbf{Equation:} $P_{ml} = \sigma \left( \sum w_i m_i \right) \in [0.0, 1.0]$ \\
+    \textbf{IEEE Reference:} H. AL-mughrabi, "Non-Linear Anomaly Classification Engine ({NACE})," \textit{Technical Audit Suite Documentation}, 2026. Note: {{IRG}} Proprietary Innovation. \\
+    \textbf{Scientific Justification:} Uses {XGBoost} decision boundaries calibrated via Logistic Sigmoid mapping. The model incorporates \textit{Prior-Reputation Regularization} to adjust the decision threshold for established publishers, effectively minimizing false positive alerts in hyper-prolific elite journals.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=MetricGold!5, colframe=MetricGold, title=M22: Final Hybrid Verdict Score (H)]
+    \textbf{Formal Name:} Weighted Multi-Criteria Decision Analysis ({WMCDA}). \\
+    \textbf{Equation:} $H = (0.4 \cdot M_{norm}) + (0.6 \cdot P_{ml})$ \\
+    \textbf{IEEE Reference:} H. AL-mughrabi, "The {{IRG}} Hybrid Risk Fusion Algorithm," \textit{Internal Technical Framework}, 2026. Note: Proprietary Innovation. \\
+    \textbf{Scientific Justification:} The ultimate fusion score representing total forensic confidence. The 60\% weighting of $P_{ml}$ represents a calibrated Bayesian likelihood, ensuring the verdict adapts to non-linear risk signals while maintaining structural grounding in deterministic metrics.
+\end{tcolorbox}
+
+\end{document}

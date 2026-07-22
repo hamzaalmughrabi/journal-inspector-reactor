@@ -1,0 +1,93 @@
+\ProvidesPackage{styles/report_style}
+
+% Packages
+\RequirePackage{xcolor}
+\RequirePackage{geometry}
+\RequirePackage{fancyhdr}
+\RequirePackage{titlesec}
+\RequirePackage{graphicx}
+\RequirePackage[many]{tcolorbox}
+\RequirePackage{booktabs}
+\RequirePackage{enumitem}
+\RequirePackage{hyperref}
+\RequirePackage{polyglossia}
+
+% Colors based on \textenglish{Journal Scanner} UI
+\definecolor{primaryColor}{HTML}{0F204B}
+\definecolor{secondaryColor}{HTML}{00A8B5}
+\definecolor{accentColor}{HTML}{FFB347}
+\definecolor{lightGray}{HTML}{F5F7FA}
+
+% Page Geometry
+\geometry{a4paper, margin=1.5cm, top=2cm, bottom=2cm}
+
+% Language and Fonts
+\setdefaultlanguage{arabic}
+\setotherlanguage{english}
+% Change "Amiri" to an available Arabic font on your system if you encounter compilation errors.
+\newfontfamily\arabicfont[Script=Arabic, Scale=1.1]{Amiri}
+\newfontfamily\arabicfontsf[Script=Arabic, Scale=1.1]{Amiri}
+
+% Header and Footer
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{primaryColor}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[R]{\textcolor{primaryColor}{\textbf{\textenglish{Journal Scanner}}}}
+\fancyhead[L]{\textcolor{secondaryColor}{التقرير التنفيذي}}
+\fancyfoot[C]{\thepage}
+\fancyfoot[L]{\textcolor{gray}{\small سري وخاص}}
+
+% Section Formatting
+\titleformat{\section}
+  {\color{primaryColor}\LARGE\bfseries}
+  {\thesection}{1em}{}
+\titleformat{\subsection}
+  {\color{secondaryColor}\large\bfseries}
+  {\thesubsection}{1em}{}
+\titleformat{\subsubsection}
+  {\color{primaryColor}\normalsize\bfseries}
+  {\thesubsubsection}{1em}{}
+
+% Custom Boxes for Cards (UI mimic)
+\newtcolorbox{uicard}[1][]{
+  colback=white,
+  colframe=secondaryColor,
+  boxrule=1pt,
+  arc=3mm,
+  auto outer arc,
+  drop shadow=black!10!white,
+  fonttitle=\bfseries\large,
+  coltitle=white,
+  title=#1,
+  enlarge top by=1mm,
+  enlarge bottom by=1mm
+}
+
+\newtcolorbox{alertcard}[1][]{
+  colback=accentColor!10,
+  colframe=accentColor,
+  boxrule=1pt,
+  arc=3mm,
+  title=#1,
+  coltitle=black,
+  fonttitle=\bfseries
+}
+
+% Lists
+\setlist[itemize]{label=\textcolor{secondaryColor}{\textbullet}}
+
+% Hyperlinks
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primaryColor,
+    filecolor=secondaryColor,      
+    urlcolor=primaryColor,
+    pdftitle={\textenglish{Journal Scanner} - Stakeholder Report},
+    pdfpagemode=FullScreen,
+}
+
+% Compact Spacing
+\titlespacing*{\section}{0pt}{1.5ex plus 1ex minus .2ex}{1ex plus .2ex}
+\titlespacing*{\subsection}{0pt}{1.2ex plus 1ex minus .2ex}{0.8ex plus .2ex}
+\titlespacing*{\subsubsection}{0pt}{1ex plus 1ex minus .2ex}{0.5ex plus .2ex}

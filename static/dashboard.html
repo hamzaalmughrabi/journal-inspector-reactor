@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Executive Research Dashboard | Nuclear Reactor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            display: grid;
+            gap: 2rem;
+        }
+
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-title h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #fff, #a1a1aa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-title p {
+            color: #a1a1aa;
+            font-size: 1rem;
+        }
+
+        .btn-generate {
+            background: var(--accent-color);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-generate:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .executive-summary-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .executive-summary-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--accent-color);
+        }
+
+        .executive-summary-card h2 {
+            margin-bottom: 1rem;
+            font-size: 1.25rem;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .ai-badge {
+            background: rgba(37, 99, 235, 0.2);
+            color: #60a5fa;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .narrative-content {
+            color: #d4d4d8;
+            line-height: 1.6;
+            font-size: 1.1rem;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .kpi-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .kpi-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin: 0.5rem 0;
+            color: white;
+        }
+
+        .kpi-label {
+            color: #a1a1aa;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .chart-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .chart-card h3 {
+            margin-bottom: 1.5rem;
+            color: white;
+            font-size: 1.1rem;
+        }
+
+        .alerts-section {
+            background: rgba(239, 68, 68, 0.05);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .alerts-section h3 {
+            color: #f87171;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .alert-item {
+            padding: 0.75rem;
+            border-bottom: 1px solid rgba(239, 68, 68, 0.1);
+            color: #fca5a5;
+        }
+
+        .alert-item:last-child {
+            border-bottom: none;
+        }
+
+    </style>
+</head>
+
+<body>
+    <header class="app-header">
+        <div class="header-logo">Nuclear Reactor Analysis</div>
+        <div class="header-nav">
+            <a href="/" class="nav-link">Journal Inspector</a>
+            <a href="/dashboard.html" class="nav-link active">Executive Dashboard</a>
+        </div>
+    </header>
+
+    <div class="dashboard-container">
+        <div class="header-section">
+            <div class="header-title">
+                <h1>Executive Institutional Insights</h1>
+                <p>Monthly aggregate metrics and automated compliance analysis</p>
+            </div>
+            <button id="btn-generate-ai" class="btn-generate">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path
+                        d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+                </svg>
+                Generate AI Report
+            </button>
+        </div>
+
+        <div class="executive-summary-card">
+            <h2><span class="ai-badge">AI Generated</span> Executive Summary</h2>
+            <div id="narrative-content" class="narrative-content">
+                Click "Generate AI Report" to compile institutional insights using the local LLM.
+            </div>
+        </div>
+
+        <div class="alerts-section hidden" id="alerts-container">
+            <h3>⚠️ Risk Flags & Anomalies</h3>
+            <div id="alerts-list"></div>
+        </div>
+
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">Tracked Publications</div>
+                <div class="kpi-value" id="kpi-pubs">-</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Active Journals</div>
+                <div class="kpi-value" id="kpi-active">-</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Suspicious Journals</div>
+                <div class="kpi-value" style="color: var(--danger)" id="kpi-suspicious">-</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Discontinued</div>
+                <div class="kpi-value" id="kpi-discontinued">-</div>
+            </div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-card">
+                <h3>Publication Volume Trend</h3>
+                <canvas id="trendChart" height="100"></canvas>
+            </div>
+            <div class="chart-card">
+                <h3>Journal Health Status</h3>
+                <canvas id="statusChart" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        let trendChartObj = null;
+        let statusChartObj = null;
+
+        // Load Fast DB Metrics on Initial Load
+        document.addEventListener('DOMContentLoaded', () => {
+            fetch('/api/dashboard')
+                .then(res => res.json())
+                .then(data => {
+                    populateKPIs(data.overview);
+                    renderCharts(data);
+                });
+        });
+
+        document.getElementById('btn-generate-ai').addEventListener('click', () => {
+            fetch('/api/dashboard/generate')
+                .then(res => {
+                    if (!res.ok) throw new Error('AI Generation Failed or Local Model Not Running');
+                    return res.json();
+                })
+                .then(data => {
+                    // Update narrative
+                    const narrativeEl = document.getElementById('narrative-content');
+                    narrativeEl.innerHTML = data.executive_summary ||
+                        (data.Overview_Section ? data.Overview_Section.executive_summary : 'Narrative generated successfully.');
+
+                    // Show Alerts if any
+                    const alerts = data.alert_flags || data.AI_Responsibilities?.alert_flags || [];
+                    if (alerts && alerts.length > 0) {
+                        const alertsContainer = document.getElementById('alerts-container');
+                        const alertsList = document.getElementById('alerts-list');
+                        alertsContainer.classList.remove('hidden');
+                        alertsList.innerHTML = alerts.map(a => `<div class="alert-item">${a}</div>`).join('');
+                    }
+                })
+                .catch(err => {
+                    alert(err.message);
+                    console.error(err);
+                });
+        });
+
+        function populateKPIs(overview) {
+            document.getElementById('kpi-pubs').textContent = (overview.total_publications_tracked || 0).toLocaleString();
+            document.getElementById('kpi-active').textContent = (overview.total_active_journals || 0).toLocaleString();
+            document.getElementById('kpi-suspicious').textContent = (overview.suspicious_journals_count || 0).toLocaleString();
+            document.getElementById('kpi-discontinued').textContent = (overview.discontinued_journals_count || 0).toLocaleString();
+        }
+
+        function renderCharts(data) {
+            // Trend Line Chart
+            const years = Object.keys(data.trends.publications_per_year).sort();
+            const counts = years.map(y => data.trends.publications_per_year[y]);
+
+            const ctxTrend = document.getElementById('trendChart').getContext('2d');
+            if (trendChartObj) trendChartObj.destroy();
+
+            trendChartObj = new Chart(ctxTrend, {
+                type: 'line',
+                data: {
+                    labels: years,
+                    datasets: [{
+                        label: 'Tracked Publications',
+                        data: counts,
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: {
+                            grid: { color: 'rgba(255,255,255,0.05)' },
+                            ticks: { color: '#a1a1aa' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#a1a1aa' }
+                        }
+                    }
+                }
+            });
+
+            // Doughnut Chart for Statuses
+            const ctxStatus = document.getElementById('statusChart').getContext('2d');
+            if (statusChartObj) statusChartObj.destroy();
+
+            statusChartObj = new Chart(ctxStatus, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Stable/Active', 'Suspicious', 'Discontinued'],
+                    datasets: [{
+                        data: [
+                            data.overview.stable_journals_count || data.overview.total_active_journals,
+                            data.overview.suspicious_journals_count,
+                            data.overview.discontinued_journals_count
+                        ],
+                        backgroundColor: ['#22c55e', '#ef4444', '#71717a'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    cutout: '70%',
+                    plugins: {
+                        legend: { position: 'bottom', labels: { color: '#a1a1aa' } }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>

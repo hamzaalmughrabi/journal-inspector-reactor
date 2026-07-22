@@ -1,0 +1,11 @@
+\section{نظرة عامة على المنتج}
+
+\subsection{المؤشرات المعروضة في لوحة التحكم}
+\begin{itemize}
+    \item \textbf{مؤشرات الأداء الرئيسية:} إجمالي الأبحاث (\textenglish{Total Papers}) مع نسبة النمو، والاستشهادات المؤثرة (\textenglish{Impact Citations})، ومؤشر الإتش (\textenglish{H-Index}) للفئة الأولى، والأبحاث الممولة برعاية الجامعة (\textenglish{Funding Papers - ZU Sponsored}).
+    \item \textbf{نبض البحث (\textenglish{Research Pulse}):} مخطط بياني يقارن بين وتيرة الإنتاجية وسرعة نمو الاستشهادات زمنياً.
+    \item \textbf{المحفظة الأساسية (\textenglish{Core Portfolio}):} مصفوفة تعكس هيمنة التخصصات البحثية كنسبة مئوية (مثل سيطرة تخصصات \textenglish{STEM}).
+\end{itemize}
+
+\subsection{دقة البيانات وآلية الاستخراج}
+تستمد لوحة التحكم دقتها المطلقة من الاتصال المباشر مع واجهة برمجة \textenglish{Scopus API} عبر المعرف المؤسسي (\textenglish{AF-ID}). تتم مزامنة الإحصائيات عبر نصوص برمجية مخصصة تقرأ آلاف السجلات، وتقوم بحساب مؤشر الإتش فعلياً بترتيب الأبحاث تنازلياً، وتستخرج مجالات التخصص الدقيقة، مدعومة بنظام تناوب لمفاتيح \textenglish{API} لمنع الحظر وضمان وصول آمن ومستمر.

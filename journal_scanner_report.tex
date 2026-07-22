@@ -1,0 +1,106 @@
+\documentclass[12pt, a4paper]{article}
+
+% --- حزم اللغة والخطوط ---
+\usepackage{polyglossia}
+\setmainlanguage{arabic}
+\setotherlanguage{english}
+\newfontfamily\arabicfont[Script=Arabic, Scale=1.1]{Arial}
+\newfontfamily\englishfont[Script=Latin, Scale=1.1]{Arial}
+\setmainfont{Arial}
+
+% --- حزم التصميم ---
+\usepackage{xcolor}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{ragged2e}
+\usepackage{mdframed}
+
+% ضبط الهوامش
+\geometry{a4paper, top=1.8cm, bottom=1.8cm, left=1.8cm, right=1.8cm}
+
+% --- تعريف الألوان ---
+\definecolor{NavyBlue}{RGB}{0, 51, 102}
+\definecolor{AccentGold}{RGB}{184, 134, 11}
+\definecolor{DeepSafety}{RGB}{0, 102, 51}
+
+% تخصيص العناوين
+\titleformat{\section}{\color{NavyBlue}\Large\bfseries\RaggedLeft}{}{0em}{}
+\titlespacing*{\section}{0pt}{15pt}{10pt}
+
+\setstretch{1.4}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+% ===================== الترويسة =====================
+\begin{center}
+    \textcolor{NavyBlue}{\rule{\linewidth}{2pt}} \\
+    \vspace{0.4cm}
+    {\huge\bfseries \textcolor{NavyBlue}{رفيق الباحث للتحقق من المجلات العلميّة}} \\
+    \vspace{0.2cm}
+    {\large \textenglish{Zarqa University: SMART Journal Auditor}} \\
+    \vspace{0.4cm}
+    \textcolor{AccentGold}{\textbf{--- حماية الأثر الأكاديمي وضمان جودة النشر ---}} \\
+    \vspace{0.3cm}
+\end{center}
+
+\vspace{0.5cm}
+
+\section*{عزيزي الباحث في جامعة الزرقاء..}
+\RaggedLeft
+إن جهدك العلمي هو أثمن ما تملك، وحماية هذا الجهد من النشر في مجلات مشبوهة أو مهددة بالشطب هو أولويتنا. يوفر لك نظام \textenglish{\textbf{Journal Auditor}} درعاً تقنياً متطوراً يعمل بالذكاء الاصطناعي لفحص المجلات في قاعدة بيانات \textenglish{Scopus} بعيداً عن العواطف أو الاجتهادات، لضمان أن بحثك القادم سيوضع في مكانه الصحيح والمستحق.
+
+\section*{واجهتك الموحدة للبحث الآمن}
+بمجرد إدخال معلومات المجلة في الواجهة، يقوم النظام باستدعاء البيانات الضخمة وتحليلها جنائياً لرصد أي تلاعب في معدلات النشر أو "تضخم وهمي" قد يهدد استمرارية فهرسة المجلة.
+
+\begin{center}
+    \begin{mdframed}[linecolor=NavyBlue!15, roundcorner=12pt, innerleftmargin=8pt, innerrightmargin=8pt, innertopmargin=8pt, innerbottommargin=8pt]
+        \centering
+        \includegraphics[width=0.92\linewidth]{journal_auditor.png}
+        \captionof{figure}{\textcolor{NavyBlue}{\textbf{محرك البحث والاستقصاء:}} واجهة ذكية تربط الباحث بالبيانات الجنائية للمجلات العالمية لحظة بلحظة.}
+    \end{mdframed}
+\end{center}
+
+\newpage
+
+% ===================== الصفحة الثانية =====================
+\vspace*{0.5cm}
+
+\section*{قفل الأمان: بطاقة التحليل الذكي (\textenglish{AI Insights})}
+تم تصميم هذه البطاقة لتمنحك "القرار اليقين". بدلاً من قضاء ساعات في تحليل الجداول المعقدة، يقوم النظام بضغط آلاف المؤشرات في بطاقة بصرية بسيطة توضح لك مدى أمان المجلة.
+
+\begin{center}
+    \begin{mdframed}[linecolor=NavyBlue!15, roundcorner=12pt, innerleftmargin=8pt, innerrightmargin=8pt, innertopmargin=8pt, innerbottommargin=8pt]
+        \centering
+        \includegraphics[width=0.92\linewidth]{ai_insights.png}
+        \captionof{figure}{\textcolor{NavyBlue}{\textbf{عقل النظام الذكي:}} هنا يخبرك الذكاء الاصطناعي عن السلوك الخفي للمجلة وتوقعات بقائها في الفهارس العالمية.}
+    \end{mdframed}
+\end{center}
+
+\vspace{0.4cm}
+
+\section*{لماذا يعتمد الباحثون على هذا التقرير؟}
+\begin{enumerate}[itemsep=10pt, label={\color{NavyBlue}\textbf{\arabic*.}}]
+    \item \textbf{رصد الانفجار الاستشهادي:} تنبيهك إذا كانت المجلة تقوم بعمليات "استشهاد متبادل" غير قانونية قد تؤدي لشطبها.
+    \item \textbf{التحقق من استقرار الفهرسة:} فحص تاريخ المجلة للتأكد من أنها لن تخرج من \textenglish{Scopus} بمجرد قبول بحثك.
+    \item \textbf{توجيه النشر الذكي:} تقديم نصيحة واضحة (نشر / لا تنشر) مدعومة بنسبة ثقة عالية (\textenglish{Confidence Level}).
+\end{enumerate}
+
+\vspace{0.8cm}
+
+\section*{كلمة أخيرة}
+\RaggedLeft
+في جامعة الزرقاء، نحن لا ننشر فقط، بل ننشر بوعي. هذا النظام هو شريكك لضمان أن كل ورقة علمية تحمل اسم جامعتنا هي إضافة حقيقية لمسيرتك الأكاديمية ولسمعتنا المؤسسية.
+
+\vfill
+\begin{center}
+    \textcolor{NavyBlue!10}{\rule{0.6\linewidth}{1.2pt}} \\
+    \small\textcolor{gray}{وحدة التدقيق العلمي --- جامعة الزرقاء}
+\end{center}
+
+\end{document}

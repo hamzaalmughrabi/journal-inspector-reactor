@@ -1,0 +1,127 @@
+\documentclass[12pt, a4paper]{article}
+
+% --- حزم اللغة والخطوط ---
+\usepackage{polyglossia}
+\setmainlanguage{arabic}
+\setotherlanguage{english}
+\newfontfamily\arabicfont[Script=Arabic, Scale=1.1]{Arial}
+\newfontfamily\englishfont[Script=Latin, Scale=1.1]{Arial}
+\setmainfont{Arial}
+
+% --- حزم التصميم ---
+\usepackage{xcolor}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usepackage{eso-pic}
+\usepackage{titlesec}
+\usepackage{ragged2e}
+
+% ضبط الهوامش بشكل مستقر
+\geometry{a4paper, top=2.5cm, bottom=2cm, left=2cm, right=2cm}
+
+% --- تعريف الألوان ---
+\definecolor{NavyBlue}{RGB}{0, 31, 91}
+\definecolor{DarkGray}{RGB}{60, 60, 60}
+\definecolor{AccentGold}{RGB}{193, 154, 80}
+
+% ============================================================
+% الإطار (على كل الصفحات)
+% ============================================================
+\AddToShipoutPictureBG{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \draw[NavyBlue, line width=1.5pt]
+        ([xshift=1cm, yshift=-1cm]current page.north west)
+        rectangle
+        ([xshift=-1cm, yshift=1cm]current page.south east);
+  \end{tikzpicture}%
+}
+
+% تخصيص العناوين
+\titleformat{\section}{\color{NavyBlue}\Large\bfseries}{\thesection}{0em}{}
+\titlespacing*{\section}{0pt}{10pt}{5pt}
+
+\color{DarkGray}
+\setstretch{1.2}
+\pagestyle{plain}
+
+\begin{document}
+
+% ===================== الصفحة الأولى =====================
+
+\begin{center}
+    {\Huge \textcolor{NavyBlue}{\textbf{ملخص تنفيذي:}}} \\
+    \vspace{0.2cm}
+    {\Large \textcolor{NavyBlue}{\textbf{\textenglish{Non-Linear Anomaly Classification Engine}}}} \\
+    \vspace{0.4cm}
+    {\Large \textcolor{DarkGray}{مُقدم إلى: رئاسة جامعة الزرقاء}}
+\end{center}
+\vspace{0.6cm}
+
+\section*{الرؤية والهدف}
+\RaggedLeft
+يهدف نظام \textenglish{\textbf{Non-Linear Anomaly Classification Engine}} إلى تقديم بيئة ذكية ومتطورة لأتمتة عمليات التدقيق والمراقبة في النظام المؤسسي. يعمل النظام بمثابة درع منهجي يرصد وتيرة العمليات ويتعرف على الأخطاء بدقة، مما يتيح استباق التجاوزات ويدعم تطلعات رئاسة الجامعة نحو تحقيق بيئة جودة مستدامة ترتكز على معلومات دقيقة وموثوقة.
+
+\section*{التحديات الحالية}
+\begin{itemize}[itemsep=4pt, parsep=0pt, topsep=4pt]
+    \item \textbf{الجهد اليدوي:} استهلاك وقت الكوادر البشرية في مراجعة السجلات الضخمة.
+    \item \textbf{تأخير الإجراءات:} غياب الرقابة الآنية يؤدي لاكتشاف الأخطاء بعد فوات الأوان.
+\end{itemize}
+
+\section*{الحل المقدم}
+\RaggedLeft
+يمثل المحرك حلاً عالي الكفاءة يقوم بتحليل البيانات المتدفقة \textbf{بشكل فوري وذكي}. بفضل اعتماده على تقفي أثر الأنماط الزمنية والمؤشرات الإحصائية، يمتلك النظام القدرة على فرز السجلات بدقة متناهية، وتقييم مسار المعالجة، مما يضمن الرقابة المؤسسية الشاملة.
+
+\section*{الفوائد الرئيسية}
+\begin{itemize}[itemsep=4pt, parsep=0pt, topsep=4pt]
+    \item \textbf{توفير الوقت:} تحويل مسار العمل نحو تطوير الأداء الإداري.
+    \item \textbf{دقة عالية:} تقليص احتمالات الخطأ والسهو إلى الصفر تقريباً.
+    \item \textbf{تقارير فورية:} لوحات قيادة تلخص حالة النظام وتساعد في سرعة الاستجابة.
+\end{itemize}
+
+\newpage
+
+% ===================== الصفحة الثانية =====================
+
+\section*{النظام على أرض الواقع}
+
+\subsection*{آلية العمل المبسطة}
+\begin{enumerate}[itemsep=4pt, parsep=0pt, topsep=4pt]
+    \item \textbf{المدخلات:} استقبال السجلات المؤسسية بطريقة تلقائية مستمرة.
+    \item \textbf{المعالجة:} وزن السجلات عبر المحرك الديناميكي لكشف أي شذوذ في الأنماط.
+    \item \textbf{المخرجات:} عرض النتائج بوضوح ضمن واجهات الرؤية الإدارية للرئاسة.
+\end{enumerate}
+
+\subsection*{المخرجات البصرية والرقابة المباشرة}
+يقدم النظام واجهات بصرية تفاعلية معدة خصيصاً ليتم استعراضها وفهمها بنظرة واحدة.
+
+\vspace{0.6cm}
+
+% --- ترتيب الصور ---
+\noindent
+\begin{minipage}{\textwidth}
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth, height=5.5cm]{journal_auditor.png}
+        \vspace{0.2cm}
+        \captionof{figure}{\textcolor{NavyBlue}{\textbf{واجهة التدقيق:}} تتيح البحث الفوري واستدعاء البيانات.}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth, height=5.5cm]{ai_insights.png}
+        \vspace{0.2cm}
+        \captionof{figure}{\textcolor{NavyBlue}{\textbf{بطاقة التقييم:}} عرض مستوى الخطورة لقرارات النشر.}
+    \end{minipage}
+\end{minipage}
+
+\vspace{1cm}
+
+\section*{الأثر المتوقع}
+\RaggedLeft
+سيُسهم اعتماد النظام في إحداث نقلة نوعية في كفاءة العمليات الإدارية في جامعة الزرقاء، الحد من الهدر المالي والزمني، وضمان جودة المخرجات وترسيخ مكانة الجامعة كمؤسسة ريادية تتبنى أفضل الممارسات الذكية.
+
+\end{document}

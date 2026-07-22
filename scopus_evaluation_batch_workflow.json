@@ -1,0 +1,494 @@
+{
+  "name": "Scopus Researcher Batch Evaluation Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": "0 8 * * 1"
+      },
+      "id": "schedule-trigger-node",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        100,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "filePath": "/data/researchers.xlsx",
+        "options": {}
+      },
+      "id": "read-excel-node",
+      "name": "Read Excel / CSV",
+      "type": "n8n-nodes-base.spreadsheetFile",
+      "typeVersion": 2,
+      "position": [
+        300,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "batchSize": 10,
+        "options": {}
+      },
+      "id": "split-batches-node",
+      "name": "Split In Batches",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        500,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://api.elsevier.com/content/search/scopus?query=AU-ID({{ $json.scopus_id }})&count=200&field=title,publicationName,issn",
+        "options": {}
+      },
+      "id": "publications-list-node",
+      "name": "Publications List",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        750,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://api.elsevier.com/content/author/author_id/{{ $json.scopus_id }}/metrics",
+        "options": {}
+      },
+      "id": "author-metrics-node",
+      "name": "Author Metrics",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        750,
+        250
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://api.elsevier.com/content/author/author_id/{{ $json.scopus_id }}?view=ENHANCED&field=coauthor-count,affiliation-current",
+        "options": {}
+      },
+      "id": "coauthor-network-node",
+      "name": "Co-authors Network",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        750,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://api.elsevier.com/content/serial/title/issn/{{ $json.issn }}",
+        "options": {}
+      },
+      "id": "journal-rankings-node",
+      "name": "Journal Rankings",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        750,
+        550
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const keys = ($env.SCOPUS_KEYS || '').split(',');\n// In a real n8n environment, we use a global variable or static tracker for key usage\n// For simplicity, we choose a key based on a round-robin rotation or simple random selector\nconst key = keys[Math.floor(Math.random() * keys.length)] || '';\nreturn [{ json: { apiKey: key } }];"
+      },
+      "id": "key-rotator-node",
+      "name": "API Key Rotator",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const h = $input.all()[0].json.hIndex || 0;\nconst cit = $input.all()[0].json.citations || 0;\nconst papers = $input.all()[0].json.papers || 0;\nconst q1q2 = ($input.all()[0].json.q1q2Count || 0) / (papers || 1);\nconst i10 = $input.all()[0].json.i10 || 0;\nconst intlRatio = $input.all()[0].json.intlRatio || 0;\n\nfunction normalize(val, min, max) {\n  if (val >= max) return 1;\n  if (val <= min) return 0;\n  return (val - min) / (max - min);\n}\n\nconst score = normalize(h, 0, 50) * 0.25 +\n              normalize(cit, 0, 5000) * 0.20 +\n              normalize(papers, 0, 100) * 0.15 +\n              q1q2 * 0.20 +\n              normalize(i10, 0, 30) * 0.10 +\n              intlRatio * 0.10;\n\nconst final = Math.round(score * 100);\nconst rank = final >= 80 ? \"\u0645\u0645\u062a\u0627\u0632\" :\n             final >= 60 ? \"\u062c\u064a\u062f \u062c\u062f\u0627\u064b\" :\n             final >= 40 ? \"\u062c\u064a\u062f\" :\n             final >= 20 ? \"\u0645\u062a\u0648\u0633\u0637\" : \"\u064a\u062d\u062a\u0627\u062c \u062a\u0637\u0648\u064a\u0631\";\n\nreturn [{\n  json: {\n    name: $input.all()[0].json.name,\n    scopus_id: $input.all()[0].json.scopus_id,\n    h_index: h,\n    citations: cit,\n    papers: papers,\n    q1q2_ratio: Math.round(q1q2 * 100),\n    score: final,\n    rank: rank\n  }\n}];"
+      },
+      "id": "scoring-engine-node",
+      "name": "Scoring Engine",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "text": "=\u0627\u0644\u0628\u0627\u062d\u062b: {{ $json.name }}\nScore: {{ $json.score }}/100\nh-index: {{ $json.h_index }}\nCitations: {{ $json.citations }}\nQ1/Q2 ratio: {{ $json.q1q2_ratio }}%\n\n\u0627\u0643\u062a\u0628 \u062a\u0642\u064a\u064a\u0645\u0627\u064b \u0645\u0648\u062c\u0632\u0627\u064b \u0628\u0627\u0644\u0639\u0631\u0628\u064a:\n- \u0646\u0642\u0627\u0637 \u0627\u0644\u0642\u0648\u0629 (2 \u0646\u0642\u0627\u0637)\n- \u0646\u0642\u0627\u0637 \u0627\u0644\u0636\u0639\u0641 (1-2 \u0646\u0642\u0627\u0637)\n- \u062a\u0648\u0635\u064a\u0629 \u0648\u0627\u062d\u062f\u0629 \u0644\u0644\u062a\u0637\u0648\u064a\u0631",
+        "options": {}
+      },
+      "id": "report-generator-node",
+      "name": "AI Agent Claude - Report Generator",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1,
+      "position": [
+        1400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=researchers_eval_{{ $today.format('yyyy-MM-dd') }}.xlsx",
+        "options": {}
+      },
+      "id": "export-excel-node",
+      "name": "Export Excel Report",
+      "type": "n8n-nodes-base.spreadsheetFile",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "table": "evaluations",
+        "columns": "scopus_id, name, score, rank, h_index, citations, q1q2_ratio, report_text, evaluated_at"
+      },
+      "id": "postgres-save-node",
+      "name": "Save to PostgreSQL",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.2,
+      "position": [
+        1700,
+        250
+      ]
+    },
+    {
+      "parameters": {
+        "toEmail": "dean@university.edu",
+        "subject": "=\u062a\u0642\u0631\u064a\u0631 \u062a\u0642\u064a\u064a\u0645 \u0627\u0644\u0628\u0627\u062d\u062b\u064a\u0646 - {{ $today.format('yyyy-MM-dd') }}",
+        "html": "=\u0645\u0644\u062e\u0635 \u062a\u0642\u064a\u064a\u0645 \u0627\u0644\u0628\u0627\u062d\u062b\u064a\u0646 \u0645\u0631\u0641\u0642 \u0628\u0627\u0644\u0645\u0644\u0641.",
+        "options": {}
+      },
+      "id": "email-summary-node",
+      "name": "Email Summary",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1250,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8501/api/update",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "results",
+              "value": "={{ $json }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "streamlit-sync-node",
+      "name": "Streamlit / Webhook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        1700,
+        550
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "evaluate-single",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook (Single Author)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1.1,
+      "position": [
+        100,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM evaluations WHERE DATE(evaluated_at) = CURRENT_DATE;"
+      },
+      "id": "postgres-read-node",
+      "name": "Read Batch Results",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.2,
+      "position": [
+        750,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $node['Webhook (Single Author)'].json != null ? false : true }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "if-batch-mode",
+      "name": "Is Batch Mode?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1900,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "evaluate-batch",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "batch-webhook-node-id-1234",
+      "name": "Batch Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        0,
+        500
+      ],
+      "webhookId": "evaluate-batch-webhook-id"
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read Excel / CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Excel / CSV": {
+      "main": [
+        [
+          {
+            "node": "Split In Batches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split In Batches": {
+      "main": [
+        [
+          {
+            "node": "Publications List",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Author Metrics",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Co-authors Network",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read Batch Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Publications List": {
+      "main": [
+        [
+          {
+            "node": "Journal Rankings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Journal Rankings": {
+      "main": [
+        [
+          {
+            "node": "API Key Rotator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Author Metrics": {
+      "main": [
+        [
+          {
+            "node": "API Key Rotator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Co-authors Network": {
+      "main": [
+        [
+          {
+            "node": "API Key Rotator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API Key Rotator": {
+      "main": [
+        [
+          {
+            "node": "Scoring Engine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scoring Engine": {
+      "main": [
+        [
+          {
+            "node": "AI Agent Claude - Report Generator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent Claude - Report Generator": {
+      "main": [
+        [
+          {
+            "node": "Save to PostgreSQL",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Streamlit / Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook (Single Author)": {
+      "main": [
+        [
+          {
+            "node": "Publications List",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Author Metrics",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Co-authors Network",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Batch Results": {
+      "main": [
+        [
+          {
+            "node": "Export Excel Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Export Excel Report": {
+      "main": [
+        [
+          {
+            "node": "Email Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save to PostgreSQL": {
+      "main": [
+        [
+          {
+            "node": "Is Batch Mode?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Batch Mode?": {
+      "main": [
+        [
+          {
+            "node": "Split In Batches",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Export Excel Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Batch Webhook": {
+      "main": [
+        [
+          {
+            "node": "Read Excel / CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

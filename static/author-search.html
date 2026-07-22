@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Author Intelligence | Sovereign Portal</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container-low": "#ffffff",
+                    "on-tertiary-fixed-variant": "#d5e3ff",
+                    "on-tertiary-fixed": "#001b3c",
+                    "on-tertiary": "#003366",
+                    "on-error-container": "#93000a",
+                    "inverse-surface": "#2b303c",
+                    "inverse-primary": "#a7c8ff",
+                    "outline-variant": "#e2e8f0",
+                    "tertiary": "#003366",
+                    "on-secondary-fixed-variant": "#241a00",
+                    "primary-fixed-dim": "#3a5f94",
+                    "primary-container": "#d5e3ff",
+                    "on-primary-fixed-variant": "#003366",
+                    "error": "#dc3545",
+                    "on-secondary-container": "#241a00",
+                    "on-primary-fixed": "#001b3c",
+                    "secondary": "#c5a021",
+                    "outline": "#cbd5e1",
+                    "on-secondary": "#ffffff",
+                    "tertiary-container": "#d5e3ff",
+                    "surface-container-high": "#f1f5f9",
+                    "on-primary": "#ffffff",
+                    "surface-variant": "#f8fafc",
+                    "primary": "#003366",
+                    "surface-container-highest": "#e2e8f0",
+                    "on-surface-variant": "#64748b",
+                    "on-surface": "#001b3c",
+                    "secondary-container": "#fef9c3",
+                    "on-background": "#001b3c",
+                    "surface-container-lowest": "#ffffff",
+                    "surface-dim": "#f1f5f9",
+                    "on-secondary-fixed": "#241a00",
+                    "tertiary-fixed": "#d5e3ff",
+                    "on-tertiary-container": "#003366",
+                    "secondary-fixed-dim": "#c5a021",
+                    "on-primary-container": "#001b3c",
+                    "surface-bright": "#ffffff",
+                    "surface-tint": "#003366",
+                    "secondary-fixed": "#fef9c3",
+                    "background": "#f8fafc",
+                    "tertiary-fixed-dim": "#3a5f94",
+                    "inverse-on-surface": "#f1f5f9",
+                    "error-container": "#f8d7da",
+                    "on-error": "#ffffff",
+                    "primary-fixed": "#d5e3ff",
+                    "surface-container": "#ffffff",
+                    "surface": "#ffffff"
+            },
+            "fontFamily": {
+                    "headline": ["Manrope"],
+                    "body": ["Inter"],
+                    "label": ["Inter"]
+            }
+          },
+        },
+      }
+    </script>
+    <style type="text/tailwindcss">
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        body { font-family: 'Inter', sans-serif; transition: background-color 0.3s; }
+        h1, h2, h3, .brand-font { font-family: 'Manrope', sans-serif; }
+        .tonal-transition { background: linear-gradient(to bottom, #ffffff, transparent); }
+        .sovereign-gradient { background: linear-gradient(135deg, #003366 0%, #004d99 50%, #c5a021 100%); }
+        .glass-card { 
+            background: rgba(255, 255, 255, 0.7); 
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 51, 102, 0.05);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass-card:hover { transform: translateY(-2px); box-shadow: 0 20px 40px rgba(0, 51, 102, 0.04); }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f8fafc; }
+        ::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+
+        /* Sidebar Transitions */
+        #sidebar {
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 50;
+        }
+        .sidebar-collapsed #sidebar {
+            transform: translateX(-100%);
+            width: 0;
+            overflow: hidden;
+        }
+        #main-content {
+            transition: margin-left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .sidebar-collapsed #main-content {
+            margin-left: 0;
+        }
+        #sidebar-toggle-btn {
+            z-index: 60;
+            transition: left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .sidebar-collapsed #sidebar-toggle-btn {
+            left: 1.5rem !important;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        (function() {
+            const wasCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
+            if (wasCollapsed) { document.documentElement.classList.add('sidebar-collapsed'); }
+        })();
+    </script>
+</head>
+<body class="bg-background text-on-surface selection:bg-secondary/30">
+    <!-- Sidebar Toggle (Floating when collapsed) -->
+    <button id="sidebar-toggle-btn" onclick="toggleSidebar()" class="fixed top-6 left-6 p-3 bg-white/80 backdrop-blur-xl border border-white shadow-xl rounded-2xl text-primary hover:scale-110 transition-all flex items-center justify-center">
+        <span class="material-symbols-outlined shrink-0" id="toggle-icon">menu_open</span>
+    </button>
+
+    <aside id="sidebar" class="fixed left-0 top-0 h-screen w-64 bg-surface-container-low border-r border-outline-variant flex flex-col shadow-2xl">
+        <div class="p-8 pb-4 flex items-center justify-between">
+            <div>
+                <h1 class="text-xl font-black text-primary tracking-tighter leading-none font-headline">Sovereign Portal</h1>
+                <p class="text-[10px] text-on-surface-variant font-bold uppercase tracking-widest mt-1">Institutional Audit</p>
+            </div>
+        </div>
+        <nav class="flex-1 space-y-1">
+            <a class="flex items-center gap-4 py-3 text-on-surface-variant hover:text-primary pl-8 hover:bg-surface-container-high transition-colors font-headline font-bold" href="/zu-dashboard">
+                <span class="material-symbols-outlined">analytics</span>
+                <span class="text-sm">Research Statistics</span>
+            </a>
+
+            <a class="flex items-center gap-4 py-3 text-white bg-primary rounded-r-full mr-4 pl-8 transition-all font-headline font-bold shadow-lg shadow-primary/20 hover:text-white" href="/author-search">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">groups</span>
+                <span class="text-sm">Authors</span>
+            </a>
+            <a class="flex items-center gap-4 py-3 text-on-surface-variant hover:text-primary pl-8 hover:bg-surface-container-high transition-colors font-headline font-bold" href="/">
+                <span class="material-symbols-outlined">travel_explore</span>
+                <span class="text-sm">Research Scanner</span>
+            </a>
+
+            <div class="px-4 pt-4 pb-1">
+                <p class="text-[9px] font-black text-on-surface-variant/60 uppercase tracking-widest pl-4">Awards Module</p>
+            </div>
+            <a class="flex items-center gap-4 py-3 text-on-surface-variant hover:text-primary pl-8 hover:bg-surface-container-high transition-colors font-headline font-bold" href="/awards-dashboard">
+                <span class="material-symbols-outlined">workspace_premium</span>
+                <span class="text-sm">Research Awards</span>
+            </a>
+        </nav>
+        <div class="px-6 mt-auto mb-8">
+            <div class="pt-8 border-t border-outline-variant/50 flex items-center gap-3">
+                <img alt="User" class="w-10 h-10 rounded-full border border-outline-variant" src="https://ui-avatars.com/api/?name=Executive+Auditor&background=003366&color=fff"/>
+                <div class="overflow-hidden">
+                    <p class="text-xs font-bold text-on-surface truncate">Hamza</p>
+                    <p class="text-[10px] text-on-surface-variant uppercase tracking-tighter">Chief Auditor</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- TopAppBar -->
+    <header class="fixed top-0 right-0 w-[calc(100%-16rem)] z-40 bg-white/60 backdrop-blur-xl border-b border-outline-variant flex justify-between items-center px-8 h-20 tonal-transition">
+        <div class="flex items-center gap-6">
+            <nav class="flex items-center gap-2 text-[11px] font-headline tracking-widest text-on-surface-variant uppercase">
+                <span>Scientific Research</span>
+                <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+                <span class="text-secondary font-bold">Author Intelligence</span>
+            </nav>
+            <div class="flex items-center gap-2 bg-primary/5 border border-primary/10 px-3 py-1 rounded-full">
+                <span class="flex h-2 w-2 relative">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-secondary"></span>
+                </span>
+                <span class="text-[10px] font-bold text-primary tracking-wider uppercase">Live Engine Active</span>
+            </div>
+        </div>
+        <div class="flex items-center gap-4">
+            <input type="text" id="quick-issn-input" placeholder="Quick ISSN Search..." class="bg-surface-container-high rounded-full px-4 py-1.5 text-xs text-on-surface border-none outline-none ring-0"/>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="main-content" class="ml-64 pt-24 p-8 min-h-screen bg-surface-variant overflow-x-hidden">
+        <div class="max-w-[1400px] mx-auto">
+            <!-- Search Header -->
+            <header class="flex flex-col md:flex-row md:items-center justify-between mb-12 gap-6">
+                <div>
+                    <h2 class="text-4xl font-black font-headline tracking-tighter text-primary">Author Intelligence</h2>
+                    <p class="text-xs text-on-surface-variant font-bold uppercase tracking-[0.2em] mt-1">Institutional profile generation & impact auditing</p>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <button onclick="triggerBatch()" id="btn-batch" class="bg-primary text-white px-6 py-4 rounded-2xl shadow-xl shadow-primary/20 hover:bg-secondary transition-all font-bold text-sm flex items-center gap-2">
+                        <span class="material-symbols-outlined">dataset</span>
+                        Run Batch Evaluation
+                    </button>
+                    <div class="relative group">
+                        <input type="text" id="authorId" placeholder="Enter Researcher Name or Scopus ID..." 
+                               class="w-full md:w-96 bg-white border-2 border-primary/5 rounded-2xl px-10 py-5 text-sm font-bold text-primary focus:outline-none focus:border-secondary transition-all shadow-xl shadow-primary/5 placeholder:text-slate-300">
+                        <button onclick="lookupProfile()" class="absolute right-3 top-2.5 p-3 bg-secondary text-white rounded-xl shadow-lg hover:bg-primary transition-all active:scale-95">
+                            <span class="material-symbols-outlined">search</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+        <!-- Initial State or Results View -->
+        <div id="author-empty-state" class="text-center py-24 opacity-20">
+            <span class="material-symbols-outlined text-[120px]">person_search</span>
+            <h3 class="text-3xl font-black font-headline mt-4">Initiate Intelligence Sequence</h3>
+            <p class="mt-2 text-sm">Enter a candidate ID to generate an institutional impact profile.</p>
+        </div>
+
+        <div id="results-area" class="hidden space-y-10 animate-fade-in">
+            <!-- Hero Profile Section -->
+            <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 glass-card p-8 rounded-[2.5rem] relative overflow-hidden flex flex-col justify-end min-h-[300px]">
+                    <div class="absolute inset-0 sovereign-gradient opacity-5"></div>
+                    <div class="relative z-10 flex flex-col md:flex-row items-center md:items-end gap-8">
+
+                        <div class="space-y-2 flex-1 text-center md:text-left">
+
+                            <h2 id="author-name" class="text-4xl font-black font-headline tracking-tighter text-primary leading-tight">Researcher Profile</h2>
+                            <p id="author-affiliation" class="text-lg text-on-surface-variant font-medium flex items-center justify-center md:justify-start gap-1 pb-4">
+                                <span class="material-symbols-outlined text-xl">apartment</span> Affiliation Details
+                            </p>
+                            <div class="pt-4 border-t border-primary/5 flex flex-wrap justify-center md:justify-start gap-4 items-center">
+                                <div class="bg-slate-100 px-4 py-2 rounded-xl text-[10px] font-black text-primary/50 uppercase tracking-widest flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-sm">id_card</span> <span id="orcid-badge">ORCID: 0000-0000</span>
+                                </div>
+>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative group">
+                    <div class="absolute -inset-1 bg-gradient-to-r from-secondary to-primary rounded-[2.5rem] blur opacity-25"></div>
+                    <div class="relative glass-card h-full p-8 rounded-[2.5rem] flex flex-col justify-between overflow-hidden">
+                        <div class="absolute top-0 right-0 w-48 h-48 bg-secondary/20 rounded-full -mr-24 -mt-24 blur-3xl"></div>
+                        
+                        <div class="flex justify-between items-start mb-10">
+                            <div>
+                                <p class="text-[10px] font-black uppercase tracking-[0.2em] text-primary/60 mb-1">Global Influence</p>
+                                <h4 class="text-3xl font-black font-headline tracking-tighter text-primary">Research Impact</h4>
+                            </div>
+                            <div class="bg-primary/5 backdrop-blur-md px-4 py-2 rounded-2xl border border-primary/10 text-center">
+                                <span class="text-[8px] font-black uppercase tracking-[0.2em] text-primary/60 block mb-0.5">FWCI</span>
+                                <span id="val-fwci" class="text-xl font-black leading-none mt-1 text-primary">0.00</span>
+                            </div>
+                        </div>
+
+                        <div class="space-y-8">
+                            <div class="flex items-end justify-between">
+                                <div class="flex flex-col">
+                                    <span id="val-hIndex" class="text-6xl font-black font-headline leading-none text-primary">0</span>
+                                    <span class="text-[10px] font-black uppercase tracking-[0.2em] text-primary/60 mt-2">h-index verified</span>
+                                </div>
+                                <div class="w-16 h-1 bg-primary/10 rounded-full mb-4">
+                                    <div class="h-full bg-secondary w-3/4 rounded-full"></div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-8 pt-4 border-t border-primary/10">
+                                <div>
+                                    <span id="val-docs" class="text-3xl font-black font-headline block text-primary">0</span>
+                                    <span class="text-[9px] font-black uppercase tracking-[0.2em] text-primary/60">Total Papers</span>
+                                </div>
+                                <div>
+                                    <span id="val-cites" class="text-3xl font-black font-headline block text-primary">0</span>
+                                    <span class="text-[9px] font-black uppercase tracking-[0.2em] text-primary/60">Total Cites</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Intelligence Bento Grid -->
+            <section id="analytics-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2 glass-card rounded-[3rem] p-10 border border-white/10 shadow-2xl">
+                    <div class="flex items-center justify-between mb-8">
+                        <div>
+                            <h4 class="text-2xl font-black font-headline text-primary tracking-tighter">Productivity Pulse</h4>
+                            <p class="text-sm text-on-surface-variant/70 mt-1">Institutional output trajectory by year</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <div class="w-3 h-3 rounded-full bg-secondary"></div>
+                            <div class="w-3 h-3 rounded-full bg-primary/10"></div>
+                        </div>
+                    </div>
+                    <div class="h-[350px] relative">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-[3rem] p-10 flex flex-col items-center justify-center text-center border border-white/10">
+                    <h4 class="text-xl font-black font-headline text-primary mb-2">Journal Quality</h4>
+                    <p class="text-xs text-on-surface-variant/70 font-medium mb-10">Impact Tier Distribution (Q1-Q4)</p>
+                    <div class="w-full max-w-[240px] aspect-square relative flex items-center justify-center">
+                        <canvas id="tierChart"></canvas>
+                    </div>
+                    <div id="tier-legend" class="mt-10 grid grid-cols-2 gap-4 w-full text-left"></div>
+                </div>
+            </section>
+
+            <!-- Notable Publications Table -->
+            <section class="glass-card rounded-[3rem] overflow-hidden border border-white/10 shadow-3xl">
+                <div class="p-10 border-b border-primary/5 flex items-center justify-between bg-white/30 backdrop-blur-md">
+                    <div>
+                        <h4 class="text-2xl font-black font-headline text-primary tracking-tighter">Notable Publications</h4>
+                        <p class="text-sm text-on-surface-variant/70 mt-1">High-impact scholarly contributions in Scopus</p>
+                    </div>
+                    <a href="#" class="group text-secondary font-black text-[10px] uppercase tracking-[0.2em] flex items-center gap-2 hover:text-primary transition-all">
+                        EXPLORE FULL CATALOG
+                        <span class="material-symbols-outlined text-sm group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                    </a>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr class="text-[10px] font-black uppercase tracking-[0.2em] text-on-surface-variant/40 border-b border-primary/5">
+                                <th class="px-10 py-6">Academic Title</th>
+                                <th class="px-10 py-6">Source/Journal</th>
+                                <th class="px-10 py-6">Year</th>
+                                <th class="px-10 py-6 text-right">Impact</th>
+                            </tr>
+                        </thead>
+                        <tbody id="notable-pubs-body" class="divide-y divide-primary/5 text-sm">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+
+        </div>
+    </main>
+
+    <script>
+        // Sidebar Toggle Logic
+        function toggleSidebar() {
+            const isCollapsed = document.documentElement.classList.toggle('sidebar-collapsed');
+            localStorage.setItem('sidebarCollapsed', isCollapsed);
+            const toggleIcon = document.getElementById('toggle-icon');
+            if (toggleIcon) {
+                toggleIcon.innerText = isCollapsed ? 'menu' : 'menu_open';
+            }
+            // Dispatch resize to handle any charts
+            window.dispatchEvent(new Event('resize'));
+        }
+
+        // Initialize state
+        document.addEventListener('DOMContentLoaded', () => {
+            const isCollapsed = document.documentElement.classList.contains('sidebar-collapsed');
+            const toggleIcon = document.getElementById('toggle-icon');
+            if (toggleIcon) {
+                toggleIcon.innerText = isCollapsed ? 'menu' : 'menu_open';
+            }
+        });
+
+        let trendChartObj, tierChartObj;
+
+        // Enter Key Support
+        document.addEventListener('DOMContentLoaded', () => {
+            const input = document.getElementById('authorId');
+            if (input) {
+                input.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') lookupProfile();
+                });
+            }
+        });
+
+        function lookupProfile() {
+            const authorId = document.getElementById('authorId').value.trim();
+            if(!authorId) return;
+            
+            const btn = document.querySelector('button[onclick="lookupProfile()"]');
+            const icon = btn.querySelector('.material-symbols-outlined');
+            const originalIcon = icon.innerText;
+            
+            // UI Feedback
+            icon.innerText = 'sync';
+            icon.classList.add('animate-spin');
+            btn.disabled = true;
+
+            fetchAuthorData(authorId).finally(() => {
+                icon.innerText = originalIcon;
+                icon.classList.remove('animate-spin');
+                btn.disabled = false;
+            });
+        }
+
+        async function fetchAuthorData(id) {
+            try {
+                // Hooked directly to n8n instead of old app.py backend
+                const webhookUrl = 'http://100.58.194.97:5678/webhook-test/6f697889-ae18-4485-8ecb-62478e84aef6';
+                const resp = await fetch(webhookUrl, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        scopus_id: id,
+                        name: "Search Bar Query"
+                    })
+                });
+                
+                if(!resp.ok) {
+                    const errorText = await resp.text();
+                    throw new Error(`n8n responded with error ${resp.status} ${resp.statusText}. Details: ${errorText}`);
+                }
+                
+                const data = await resp.json();
+                console.log("DEBUG: Triggered n8n webhook for ID", id);
+                console.log("DEBUG: Webhook Response:", data);
+                
+                // When n8n is configured to respond with the author data, it will render here!
+                if(data && Object.keys(data).length > 1) {
+                     renderAuthorUI(data); 
+                } else {
+                     alert('Success! Your search was sent to n8n.\n\nNote: To see the dashboard, configure n8n to "Respond to Webhook" with the author data!');
+                }
+
+            } catch (e) {
+                alert(`Search Error: ${e.message}`);
+                console.error(e);
+            }
+        }
+
+        let currentAuthorId = null;
+        let currentAuthorName = null;
+
+        function triggerSingleEmail() {
+            if (!currentAuthorId) return;
+            const btn = document.getElementById('btn-single-email');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<span class="material-symbols-outlined text-sm animate-spin">sync</span> Sending...';
+            btn.disabled = true;
+
+            fetch('http://100.58.194.97:5678/webhook-test/6f697889-ae18-4485-8ecb-62478e84aef6', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    scopus_id: currentAuthorId,
+                    name: currentAuthorName || 'Unknown'
+                })
+            }).then(r => {
+                btn.innerHTML = '<span class="material-symbols-outlined text-sm">check_circle</span> Sent!';
+                setTimeout(() => { btn.innerHTML = originalText; btn.disabled = false; }, 3000);
+            }).catch(e => {
+                alert('Error sending email request');
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            });
+        }
+
+        function triggerBatch() {
+            const btn = document.getElementById('btn-batch');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<span class="material-symbols-outlined animate-spin">sync</span> Triggering...';
+            btn.disabled = true;
+
+            fetch('http://100.58.194.97:5678/webhook-test/evaluate-batch', {
+                method: 'POST'
+            }).then(r => {
+                btn.innerHTML = '<span class="material-symbols-outlined">check_circle</span> Batch Started';
+                setTimeout(() => { btn.innerHTML = originalText; btn.disabled = false; }, 3000);
+            }).catch(e => {
+                alert('Error starting batch');
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            });
+        }
+
+        function renderAuthorUI(response) {
+            // Check if data is an array (n8n Webhook returns an array by default)
+            const data = Array.isArray(response) ? response[0] : response;
+            
+            // Check formats
+            const isN8nMerge = !!data.author; // From Merge node
+            const isN8nDB = !!data.scopus_id; // From Postgres node
+            const isN8n = isN8nMerge || isN8nDB;
+            
+            currentAuthorId = isN8nMerge ? data.author.id : (isN8nDB ? data.scopus_id : (data.id || document.getElementById('authorId').value.trim()));
+            currentAuthorName = isN8nMerge ? data.author.name : data.name;
+            
+            const hIndex = isN8nMerge ? data.author.hIndex : (isN8nDB ? data.h_index : (data.metrics?.h_index || 0));
+            const citations = isN8nMerge ? data.author.citations : (isN8nDB ? data.citations : (data.metrics?.citations || 0));
+            const documents = isN8nMerge ? data.author.documents : (data.metrics?.documents || 0);
+            
+            // FWCI isn't explicitly in the n8n JSON yet, use 0 or fallback
+            const fwci = isN8n ? 0 : (data.metrics?.fwci || 0);
+            
+
+
+            // Text values
+            document.getElementById('author-name').innerText = currentAuthorName || 'Unknown';
+            
+            const affiliation = isN8nMerge ? `${data.author.institution} | ${data.author.country}` : (data.affiliation || 'University Unknown');
+            document.getElementById('author-affiliation').innerHTML = `<span class="material-symbols-outlined text-xl">apartment</span> ${affiliation}`;
+            
+            document.getElementById('orcid-badge').innerText = `ID: ${currentAuthorId}`;
+            
+            // Impact stats
+            animateValue('val-fwci', fwci, true);
+            animateValue('val-hIndex', hIndex);
+            animateValue('val-docs', documents);
+            animateValue('val-cites', citations);
+
+            // Visibility
+            document.getElementById('author-empty-state').classList.add('hidden');
+            document.getElementById('results-area').classList.remove('hidden');
+            
+            // Extract raw publications from n8n if available
+            const rawPubs = data.publications || (data.author && data.author.publications);
+            
+            if (rawPubs && Array.isArray(rawPubs) && rawPubs.length > 0) {
+                // n8n provided raw publications! Let's generate the charts dynamically
+                const { trend, tiers, cleanPubs } = processN8nPublications(rawPubs);
+                renderCharts({ trend_data: trend, tier_data: tiers });
+                renderPublications(cleanPubs.slice(0, 5)); // Show top 5
+            } else if (!isN8n) {
+                // Old app.py fallback
+                renderCharts(data.metrics || {});
+                renderPublications(data.metrics?.publications || []);
+            } else {
+                // We are in n8n mode but the publications list was not sent!
+                console.warn("Charts are empty because n8n did not return the 'publications' array.");
+            }
+            
+            // AI Insight box
+            if (isN8n && (data.output || data.report_text)) {
+                const insightBox = document.getElementById('ai-insight-box');
+                if (insightBox) insightBox.innerHTML = data.output || data.report_text;
+            }
+        }
+
+        // Helper function to turn raw Scopus publications into Chart Data!
+        function processN8nPublications(rawPubs) {
+            const trendMap = {};
+            const tiers = [0, 0, 0, 0]; // Q1, Q2, Q3, Q4
+            const cleanPubs = [];
+
+            rawPubs.forEach(pub => {
+                // Get Year
+                const dateStr = pub['prism:coverDate'];
+                const year = dateStr ? parseInt(dateStr.substring(0, 4)) : 2024;
+                
+                // Get Citations
+                const cites = parseInt(pub['citedby-count'] || 0);
+
+                // Build Trend Map
+                if (!trendMap[year]) trendMap[year] = { year: year, documents: 0, citations: 0 };
+                trendMap[year].documents += 1;
+                trendMap[year].citations += cites;
+
+                // Build Tiers (Proxy based on citations)
+                if (cites > 50) tiers[0]++;
+                else if (cites >= 20) tiers[1]++;
+                else if (cites >= 5) tiers[2]++;
+                else tiers[3]++;
+
+                // Build Clean Pubs
+                cleanPubs.push({
+                    title: pub['dc:title'] || 'Unknown Title',
+                    journal: pub['prism:publicationName'] || 'Unknown Journal',
+                    year: year,
+                    citations: cites
+                });
+            });
+
+            // Sort trend by year
+            const trend = Object.values(trendMap).sort((a, b) => a.year - b.year);
+            // Sort pubs by citations descending
+            cleanPubs.sort((a, b) => b.citations - a.citations);
+
+            return { trend, tiers, cleanPubs };
+        }
+
+        function animateValue(id, target, isFloat = false) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            let current = 0;
+            const inc = target / 30;
+            const timer = setInterval(() => {
+                current += inc;
+                if(current >= target) {
+                    el.innerText = isFloat ? target.toFixed(2) : Math.round(target);
+                    clearInterval(timer);
+                } else {
+                    el.innerText = isFloat ? current.toFixed(2) : Math.round(current);
+                }
+            }, 20);
+        }
+
+        function renderCharts(m) {
+            const ctxTrend = document.getElementById('trendChart').getContext('2d');
+            const years = (m.trend_data || []).map(d => d.year);
+            const docs = (m.trend_data || []).map(d => d.documents);
+            const cites = (m.trend_data || []).map(d => d.citations);
+
+            if(trendChartObj) trendChartObj.destroy();
+            trendChartObj = new Chart(ctxTrend, {
+                type: 'line',
+                data: {
+                    labels: years,
+                    datasets: [
+                        { 
+                            type: 'bar', 
+                            label: 'Documents', 
+                            data: docs, 
+                            yAxisID: 'yPapers', 
+                            backgroundColor: '#3b82f6', 
+                            barPercentage: 0.6,
+                            borderRadius: 2
+                        },
+                        { 
+                            type: 'line', 
+                            label: 'Citations', 
+                            data: cites, 
+                            yAxisID: 'yCitations', 
+                            borderColor: '#020617', 
+                            backgroundColor: 'transparent',
+                            borderWidth: 3,
+                            tension: 0.3,
+                            pointBackgroundColor: '#020617',
+                            pointBorderColor: '#ffffff',
+                            pointBorderWidth: 2,
+                            pointRadius: 5,
+                            pointHoverRadius: 7
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: true, position: 'top' } },
+                    scales: { 
+                        x: { grid: { display: false } },
+                        yPapers: { 
+                            type: 'linear', position: 'left', beginAtZero: true, 
+                            title: { display: true, text: 'Papers', font: { weight: 'bold' } } 
+                        },
+                        yCitations: { 
+                            type: 'linear', position: 'right', beginAtZero: true, grid: { display: false },
+                            title: { display: true, text: 'Citations', color: '#3b82f6', font: { weight: 'bold' } } 
+                        }
+                    }
+                }
+            });
+
+            const ctxTier = document.getElementById('tierChart').getContext('2d');
+            if(tierChartObj) tierChartObj.destroy();
+            tierChartObj = new Chart(ctxTier, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Q1', 'Q2', 'Q3', 'Q4'],
+                    datasets: [{ data: m.tier_data || [100, 0, 0, 0], backgroundColor: ['#3b82f6', '#1e293b', '#64748b', '#cbd5e1'], borderOffset: 10, borderRadius: 8 }]
+                },
+                options: { responsive: true, cutout: '80%', plugins: { legend: { display: false } } }
+            });
+
+            // Legend
+            const legend = document.getElementById('tier-legend');
+            legend.innerHTML = ['Q1 High Impact', 'Q2 Strong', 'Q3 Emerging', 'Q4 Others'].map((l, i) => `
+                <div class="flex items-center gap-3">
+                    <div class="w-3 h-3 rounded-full" style="background: ${['#3b82f6','#1e293b','#64748b','#cbd5e1'][i]}"></div>
+                    <span class="text-[10px] font-black uppercase tracking-widest text-primary/60">${l}</span>
+                </div>
+            `).join('');
+        }
+
+        function renderPublications(pubs) {
+            const body = document.getElementById('notable-pubs-body');
+            if (!body) return;
+            body.innerHTML = pubs.map(p => `
+                <tr class="hover:bg-slate-50 transition-colors group cursor-pointer">
+                    <td class="px-10 py-6 font-bold text-primary group-hover:text-secondary transition-colors">${p.title}</td>
+                    <td class="px-10 py-6 text-primary/60 font-medium italic">${p.journal}</td>
+                    <td class="px-10 py-6 text-primary/40 font-bold">${p.year}</td>
+                    <td class="px-10 py-6 text-right">
+                        <span class="bg-primary/5 text-primary text-[10px] font-black px-3 py-1 rounded-full border border-primary/5">
+                            ${p.citations} CITATIONS
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+    </script>
+</body>
+</html>

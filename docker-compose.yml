@@ -1,0 +1,47 @@
+version: '3.8'
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n
+    restart: always
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_HOST=18.206.61.14
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - NODE_ENV=production
+      - WEBHOOK_URL=http://18.206.61.14:5678/
+      - N8N_SECURE_COOKIE=false
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - /home/ubuntu/Scopus-Author.csv:/home/node/.n8n-files/Scopus-Author.csv
+
+  db:
+    image: postgres:15
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgrespassword
+      POSTGRES_DB: scopus_awards
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./awards_schema.sql:/docker-entrypoint-initdb.d/init.sql
+
+  web:
+    build: .
+    restart: always
+    ports:
+      - "8006:8006"
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgrespassword@db:5432/scopus_awards
+    depends_on:
+      - db
+    volumes:
+      - ./static:/app/static
+      - ./data:/app/data
+
+volumes:
+  n8n_data:
+  pg_data:

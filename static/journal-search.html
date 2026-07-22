@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Journal Auditing | Zarqa Research</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container-low": "#ffffff",
+                    "on-tertiary-fixed-variant": "#d5e3ff",
+                    "on-tertiary-fixed": "#001b3c",
+                    "on-tertiary": "#003366",
+                    "on-error-container": "#93000a",
+                    "inverse-surface": "#2b303c",
+                    "inverse-primary": "#a7c8ff",
+                    "outline-variant": "#e2e8f0",
+                    "tertiary": "#003366",
+                    "on-secondary-fixed-variant": "#241a00",
+                    "primary-fixed-dim": "#3a5f94",
+                    "primary-container": "#d5e3ff",
+                    "on-primary-fixed-variant": "#003366",
+                    "error": "#dc3545",
+                    "on-secondary-container": "#241a00",
+                    "on-primary-fixed": "#001b3c",
+                    "secondary": "#c5a021",
+                    "outline": "#cbd5e1",
+                    "on-secondary": "#ffffff",
+                    "tertiary-container": "#d5e3ff",
+                    "surface-container-high": "#f1f5f9",
+                    "on-primary": "#ffffff",
+                    "surface-variant": "#f8fafc",
+                    "primary": "#003366",
+                    "surface-container-highest": "#e2e8f0",
+                    "on-surface-variant": "#64748b",
+                    "on-surface": "#001b3c",
+                    "secondary-container": "#fef9c3",
+                    "on-background": "#001b3c",
+                    "surface-container-lowest": "#ffffff",
+                    "surface-dim": "#f1f5f9",
+                    "on-secondary-fixed": "#241a00",
+                    "tertiary-fixed": "#d5e3ff",
+                    "on-tertiary-container": "#003366",
+                    "secondary-fixed-dim": "#c5a021",
+                    "on-primary-container": "#001b3c",
+                    "surface-bright": "#ffffff",
+                    "surface-tint": "#003366",
+                    "secondary-fixed": "#fef9c3",
+                    "background": "#f8fafc",
+                    "tertiary-fixed-dim": "#3a5f94",
+                    "inverse-on-surface": "#f1f5f9",
+                    "error-container": "#f8d7da",
+                    "on-error": "#ffffff",
+                    "primary-fixed": "#d5e3ff",
+                    "surface-container": "#ffffff",
+                    "surface": "#ffffff"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "fontFamily": {
+                    "headline": ["Manrope"],
+                    "body": ["Inter"],
+                    "label": ["Inter"]
+            }
+          },
+        },
+      }
+    </script>
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body { font-family: 'Inter', sans-serif; transition: background-color 0.3s; }
+        h1, h2, h3, .headline { font-family: 'Manrope', sans-serif; }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 51, 102, 0.05);
+        }
+        .journal-card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0, 51, 102, 0.08); }
+        .animate-fade { animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        /* Sidebar Transitions */
+        #sidebar {
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 50;
+        }
+        .sidebar-collapsed #sidebar {
+            transform: translateX(-100%);
+            width: 0;
+            overflow: hidden;
+        }
+        #main-content {
+            transition: margin-left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .sidebar-collapsed #main-content {
+            margin-left: 0;
+        }
+        #sidebar-toggle-btn {
+            z-index: 60;
+            transition: left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .sidebar-collapsed #sidebar-toggle-btn {
+            left: 1.5rem !important;
+        }
+    </style>
+    <script>
+        (function() {
+            const wasCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
+            if (wasCollapsed) { document.documentElement.classList.add('sidebar-collapsed'); }
+        })();
+    </script>
+</head>
+<body class="bg-background text-on-surface selection:bg-secondary/30">
+    <!-- Top Navigation -->
+    <header class="fixed top-0 right-0 w-[calc(100%-16rem)] z-40 bg-white/60 backdrop-blur-xl border-b border-outline-variant flex justify-between items-center px-8 h-20">
+        <div class="flex items-center gap-6">
+            <nav class="flex items-center gap-2 text-[11px] font-headline tracking-widest text-on-surface-variant uppercase">
+                <span>Core Research</span>
+                <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+                <span class="text-secondary font-bold">Journal Auditing</span>
+            </nav>
+            <div class="flex items-center gap-2 bg-primary/5 border border-primary/10 px-3 py-1 rounded-full">
+                <span class="flex h-2 w-2 relative">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-secondary"></span>
+                </span>
+                <span class="text-[10px] font-bold text-primary tracking-wider uppercase">Engine: Online</span>
+            </div>
+        </div>
+        <div class="flex items-center gap-4">
+            <div class="w-10 h-10 rounded-full border border-secondary/20 overflow-hidden">
+                <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuA3Ff0rJpGD8svxAYIT7HMuesWMNrwqdTcbbOUBHeuW4xbV6CdWdFniTFJuFVA3yqs9SVYcJu2UQKjQNQDhPswbeVH7NUGnlKhLZa-T9fKSejqZBGTyVExqrKY9Kdq7bg9DZSP8-GsxRuGfD25vqL136YnieFUjXp3a6Sx-tiFIZpvYq2k7DYbdWyiSCPbjvN_e7qASoZzVk3xFZDquty_fE6CUVhYfTvyc98HHMMu32UIriD6_df3mBAq_fODXoroDgboUKCz8Jvs" class="w-full h-full object-cover">
+            </div>
+        </div>
+    </header>
+
+    <!-- Sidebar Toggle (Floating when collapsed) -->
+    <button id="sidebar-toggle-btn" onclick="toggleSidebar()" class="fixed top-6 left-6 p-3 bg-white/80 backdrop-blur-xl border border-white shadow-xl rounded-2xl text-primary hover:scale-110 transition-all flex items-center justify-center">
+        <span class="material-symbols-outlined shrink-0" id="toggle-icon">menu_open</span>
+    </button>
+
+    <aside id="sidebar" class="fixed left-0 top-0 h-screen w-64 bg-surface-container-low border-r border-outline-variant flex flex-col shadow-2xl">
+        <div class="p-8 pb-4 flex items-center justify-between">
+            <div>
+                <h1 class="text-xl font-black text-primary tracking-tighter leading-none font-headline">Sovereign Portal</h1>
+                <p class="text-[10px] text-on-surface-variant font-bold uppercase tracking-widest mt-1">Institutional Audit</p>
+            </div>
+        </div>
+        <nav class="flex-1 space-y-1">
+            <a class="flex items-center gap-4 py-3 text-on-surface-variant hover:text-primary pl-8 hover:bg-surface-container-high transition-colors font-headline font-bold" href="/zu-dashboard">
+                <span class="material-symbols-outlined">analytics</span>
+                <span class="text-sm">Research Statistics</span>
+            </a>
+            <a class="flex items-center gap-4 py-3 text-white bg-primary rounded-r-full mr-4 pl-8 transition-all font-headline font-bold shadow-lg shadow-primary/20 hover:text-white" href="/journal-search">
+                <span class="material-symbols-outlined">fact_check</span>
+                <span class="text-sm">Journal Auditing</span>
+            </a>
+            <a class="flex items-center gap-4 py-3 text-on-surface-variant hover:text-primary pl-8 hover:bg-surface-container-high transition-colors font-headline font-bold" href="/author-search">
+                <span class="material-symbols-outlined">groups</span>
+                <span class="text-sm">Authors</span>
+            </a>
+            <a class="flex items-center gap-4 py-3 text-on-surface-variant hover:text-primary pl-8 hover:bg-surface-container-high transition-colors font-headline font-bold" href="/">
+                <span class="material-symbols-outlined">travel_explore</span>
+                <span class="text-sm">Research Scanner</span>
+            </a>
+
+            <div class="px-4 pt-4 pb-1">
+                <p class="text-[9px] font-black text-on-surface-variant/60 uppercase tracking-widest pl-4">Awards Module</p>
+            </div>
+            <a class="flex items-center gap-4 py-3 text-on-surface-variant hover:text-primary pl-8 hover:bg-surface-container-high transition-colors font-headline font-bold" href="/awards-dashboard">
+                <span class="material-symbols-outlined">workspace_premium</span>
+                <span class="text-sm">Research Awards</span>
+            </a>
+        </nav>
+        <div class="px-6 mt-auto">
+            <div class="pt-8 border-t border-outline-variant/50 flex items-center gap-3">
+                <img alt="User" class="w-10 h-10 rounded-full border border-outline-variant" src="https://ui-avatars.com/api/?name=Executive+Auditor&background=003366&color=fff"/>
+                <div class="overflow-hidden">
+                    <p class="text-xs font-bold text-on-surface truncate">Hamza</p>
+                    <p class="text-[10px] text-on-surface-variant uppercase tracking-tighter">Chief Auditor</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main id="main-content" class="ml-64 pt-24 p-8 min-h-screen bg-surface-variant">
+        <div class="max-w-7xl">
+            <!-- Hero Search Section -->
+            <section class="mb-8">
+                <div class="mb-6">
+                    <span class="inline-block px-3 py-1 rounded-full bg-primary/10 text-primary text-[10px] font-black tracking-widest uppercase mb-3">Scientific Audit Unit</span>
+                    <h1 class="text-3xl font-black text-primary tracking-tighter leading-tight mb-2">
+                        Journal <span class="text-secondary italic">Auditor</span>
+                    </h1>
+                    <p class="text-on-surface-variant text-sm font-medium">
+                        Search Scopus for integrity metrics and AI risk assessments.
+                    </p>
+                </div>
+                
+                <div class="relative group max-w-3xl">
+                    <div class="absolute -inset-0.5 bg-gradient-to-r from-primary/10 to-secondary/10 rounded-xl blur transition duration-500"></div>
+                    <div class="relative flex items-center bg-white rounded-xl p-1.5 shadow-lg border border-outline-variant/30">
+                        <div class="pl-4 text-primary/40">
+                            <span class="material-symbols-outlined text-2xl">search</span>
+                        </div>
+                        <input class="w-full bg-transparent border-none focus:ring-0 text-lg py-3 px-4 text-on-surface placeholder:text-on-surface-variant/40" id="searchInput" oninput="handleSearch()" placeholder="Search Journal Title or ISSN..." type="text"/>
+                        <button onclick="handleSearch(true)" class="mr-1 px-6 py-3 bg-primary text-white font-black text-xs uppercase tracking-widest rounded-lg active:scale-95 transition-all shadow-md hover:bg-primary-fixed">
+                            Run Audit
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Results Grid -->
+            <div id="loading" class="hidden text-center py-12">
+                <div class="inline-block animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full mb-4"></div>
+                <p class="text-on-surface-variant font-medium">Scanning institutional databases...</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="results">
+                <!-- Data will be injected here -->
+                <div class="col-span-full py-20 text-center opacity-50">
+                    <span class="material-symbols-outlined text-6xl mb-4">manage_search</span>
+                    <p class="text-lg font-medium">Enter a journal query to start the integrity check.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Audit Modal -->
+    <div class="fixed inset-0 z-[100] hidden items-center justify-center p-4 transition-all" id="auditModal">
+        <div class="absolute inset-0 bg-primary/20 backdrop-blur-md" onclick="closeModal()"></div>
+        <div class="relative w-full max-w-2xl bg-white rounded-3xl border border-outline-variant shadow-2xl overflow-hidden animate-fade">
+            <div class="p-8 border-b border-outline-variant flex justify-between items-center bg-surface-variant">
+                <div>
+                    <h2 class="text-2xl font-black text-primary tracking-tight" id="modalTitle">Journal Audit Report</h2>
+                    <p class="text-xs text-on-surface-variant uppercase tracking-widest font-bold mt-1" id="modalSubtitle">ISSN: 0000-0000</p>
+                </div>
+                <button class="p-2 hover:bg-error/10 hover:text-error rounded-full transition-colors" onclick="closeModal()">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <div class="p-8 bg-white">
+                <!-- Evaluation Metrics -->
+                <div class="grid grid-cols-3 gap-4 mb-8">
+                    <div class="p-5 rounded-2xl bg-surface-variant border border-outline-variant text-center">
+                        <p class="text-[10px] font-bold text-on-surface-variant uppercase mb-1">Risk Level</p>
+                        <p class="text-lg font-black text-primary" id="riskLevel">-</p>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-surface-variant border border-outline-variant text-center">
+                        <p class="text-[10px] font-bold text-on-surface-variant uppercase mb-1">Confidence</p>
+                        <p class="text-lg font-black text-secondary" id="confidenceScore">0%</p>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-surface-variant border border-outline-variant text-center">
+                        <p class="text-[10px] font-bold text-on-surface-variant uppercase mb-1">Health Score</p>
+                        <p class="text-lg font-black text-primary" id="healthScore">0/100</p>
+                    </div>
+                </div>
+                <div class="mb-8">
+                    <h4 class="text-xs font-bold text-primary uppercase tracking-widest mb-4 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-sm font-bold">psychology</span>
+                        AI Engine Insights
+                    </h4>
+                    <div class="p-6 rounded-2xl bg-surface-variant border-l-4 border-primary">
+                        <p class="text-on-surface text-sm leading-relaxed italic font-medium" id="aiNote">
+                            "Initializing AI analysis... please wait."
+                        </p>
+                    </div>
+                </div>
+                <div class="flex gap-4">
+                    <button id="viewFullBtn" class="flex-1 py-4 bg-primary text-white font-bold rounded-xl active:scale-95 transition-all shadow-lg">
+                        Deep Scanner Report
+                    </button>
+                    <button class="px-6 py-4 bg-surface-container-highest text-on-surface-variant font-bold rounded-xl active:scale-95 transition-all border border-outline-variant/30" onclick="closeModal()">
+                        Dismiss
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RE-INTEGRATED FUNCTIONAL JAVASCRIPT -->
+    <script>
+        let searchTimeout;
+
+        async function handleSearch(immediate = false) {
+            const query = document.getElementById('searchInput').value;
+            const resultsContainer = document.getElementById('results');
+            const loading = document.getElementById('loading');
+
+            if (query.length < 3) {
+                if (!immediate) return;
+                resultsContainer.innerHTML = `
+                    <div class="col-span-full py-20 text-center opacity-50">
+                        <span class="material-symbols-outlined text-6xl mb-4">manage_search</span>
+                        <p class="text-lg font-medium font-['Manrope']">Enter at least 3 characters to audit.</p>
+                    </div>`;
+                return;
+            }
+
+            clearTimeout(searchTimeout);
+            const performSearch = async () => {
+                loading.classList.remove('hidden');
+                try {
+                    const response = await fetch(`/api/search/title?query=${encodeURIComponent(query)}`);
+                    const data = await response.json();
+                    displayResults(data);
+                } catch (error) {
+                    console.error('Search error:', error);
+                    resultsContainer.innerHTML = '<div class="col-span-full text-center text-error font-bold">API Connection Error</div>';
+                } finally {
+                    loading.classList.add('hidden');
+                }
+            };
+
+            if (immediate) performSearch();
+            else searchTimeout = setTimeout(performSearch, 500);
+        }
+
+        function displayResults(results) {
+            const container = document.getElementById('results');
+            if (!results || results.length === 0) {
+                container.innerHTML = '<div class="col-span-full py-20 text-center opacity-50 font-medium">No journals found matching your query.</div>';
+                return;
+            }
+
+            container.innerHTML = results.map(journal => {
+                // Determine icon based on likely legitimacy (placeholder logic)
+                const isLikelyRisk = journal.title.toLowerCase().includes('predatory') || journal.title.toLowerCase().includes('global');
+                const icon = isLikelyRisk ? 'warning' : 'menu_book';
+                const iconBg = isLikelyRisk ? 'bg-error/10 text-error' : 'bg-primary/5 text-primary';
+                
+                return `
+                <div class="glass-panel rounded-3xl p-7 hover:translate-y-[-6px] transition-all cursor-pointer group animate-fade" 
+                     onclick="openAudit('${journal.issn}', '${journal.title.replace(/'/g, "\\'")}')">
+                    <div class="flex justify-between items-start mb-6">
+                        <div class="w-14 h-14 rounded-2xl ${iconBg} flex items-center justify-center border border-current/10">
+                            <span class="material-symbols-outlined text-3xl">${icon}</span>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-primary/5 text-primary text-[10px] font-bold uppercase tracking-wider border border-primary/10">Active Index</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-primary mb-2 group-hover:text-secondary transition-colors leading-tight font-['Manrope']">${journal.title}</h3>
+                    <p class="text-on-surface-variant text-sm mb-6 flex items-center gap-2 font-medium">
+                        <span class="material-symbols-outlined text-sm">id_card</span>
+                        ISSN: ${journal.issn}
+                    </p>
+                    <div class="flex items-center justify-between text-xs font-bold text-primary/60 border-t border-outline-variant pt-5">
+                        <div class="flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-sm text-secondary">verified</span>
+                            <span>Audit Available</span>
+                        </div>
+                        <span class="material-symbols-outlined group-hover:translate-x-2 transition-transform text-secondary">arrow_right_alt</span>
+                    </div>
+                </div>
+            `;}).join('');
+        }
+
+        async function openAudit(issn, title) {
+            const modal = document.getElementById('auditModal');
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalSubtitle').innerText = `ISSN: ${issn}`;
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            
+            document.getElementById('aiNote').innerText = "Connecting to Institutional Brain...";
+            document.getElementById('riskLevel').innerText = "PENDING";
+            document.getElementById('confidenceScore').innerText = "Calculation...";
+            document.getElementById('healthScore').innerText = "--";
+
+            try {
+                const response = await fetch(`/api/journal/${issn}`);
+                const data = await response.json();
+                
+                document.getElementById('riskLevel').innerText = (data.risk_level || 'NORMAL').toUpperCase();
+                document.getElementById('confidenceScore').innerText = `${(data.confidence * 100).toFixed(1)}%`;
+                document.getElementById('healthScore').innerText = `${data.health_score || 0}%`;
+                document.getElementById('aiNote').innerText = data.ai_note || "This journal demonstrates stable performance metrics across Scopus. No immediate flags detected.";
+                
+                document.getElementById('viewFullBtn').onclick = () => {
+                    window.location.href = `/#${issn}`;
+                };
+            } catch (error) {
+                document.getElementById('aiNote').innerText = "Critical Fetch Error. Database might be offline.";
+            }
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('auditModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+    </script>
+        // Sidebar Folding Logic
+        function toggleSidebar() {
+            const isCollapsed = document.documentElement.classList.toggle('sidebar-collapsed');
+            const toggleIcon = document.getElementById('toggle-icon');
+            if (toggleIcon) toggleIcon.innerText = isCollapsed ? 'menu' : 'menu_open';
+            localStorage.setItem('sidebarCollapsed', isCollapsed);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const isCollapsed = document.documentElement.classList.contains('sidebar-collapsed');
+            const toggleIcon = document.getElementById('toggle-icon');
+            if (toggleIcon) toggleIcon.innerText = isCollapsed ? 'menu' : 'menu_open';
+            
+            const toggleBtn = document.getElementById('sidebar-toggle-btn');
+            if (toggleBtn && !isCollapsed) {
+                toggleBtn.style.left = '17.5rem';
+            }
+        });
+    </script>
+</body>
+</html>

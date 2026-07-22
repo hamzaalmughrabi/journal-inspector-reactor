@@ -1,0 +1,43 @@
+\ProvidesPackage{styles/report_style}
+\RequirePackage{xcolor}
+\RequirePackage{geometry}
+\RequirePackage{fancyhdr}
+\RequirePackage{titlesec}
+\RequirePackage{graphicx}
+\RequirePackage[many]{tcolorbox}
+\RequirePackage{booktabs}
+\RequirePackage{enumitem}
+\RequirePackage{hyperref}
+\RequirePackage{polyglossia}
+
+\definecolor{primaryColor}{HTML}{263238}
+\definecolor{secondaryColor}{HTML}{3F51B5}
+\definecolor{accentColor}{HTML}{E91E63}
+
+\geometry{a4paper, margin=1.5cm, top=2cm, bottom=2cm}
+\setdefaultlanguage{arabic}
+\setotherlanguage{english}
+\newfontfamily\arabicfont[Script=Arabic, Scale=1.1]{Amiri}
+\newfontfamily\arabicfontsf[Script=Arabic, Scale=1.1]{Amiri}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{primaryColor}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[R]{\textcolor{primaryColor}{\textbf{\textenglish{Institution Dashboard}}}}
+\fancyhead[L]{\textcolor{secondaryColor}{التقرير التنفيذي}}
+\fancyfoot[C]{\thepage}
+
+\titleformat{\section}{\color{primaryColor}\LARGE\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\color{secondaryColor}\large\bfseries}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\color{primaryColor}\normalsize\bfseries}{\thesubsubsection}{1em}{}
+
+\newtcolorbox{uicard}[1][]{colback=white, colframe=secondaryColor, boxrule=1pt, arc=3mm, auto outer arc, drop shadow=black!10!white, fonttitle=\bfseries\large, coltitle=white, title=#1, enlarge top by=1mm, enlarge bottom by=1mm}
+\newtcolorbox{alertcard}[1][]{colback=accentColor!10, colframe=accentColor, boxrule=1pt, arc=3mm, title=#1, coltitle=black, fonttitle=\bfseries}
+\setlist[itemize]{label=\textcolor{secondaryColor}{\textbullet}}
+\hypersetup{colorlinks=true, linkcolor=primaryColor, filecolor=secondaryColor, urlcolor=primaryColor}
+
+% Compact Spacing
+\titlespacing*{\section}{0pt}{1.5ex plus 1ex minus .2ex}{1ex plus .2ex}
+\titlespacing*{\subsection}{0pt}{1.2ex plus 1ex minus .2ex}{0.8ex plus .2ex}
+\titlespacing*{\subsubsection}{0pt}{1ex plus 1ex minus .2ex}{0.5ex plus .2ex}

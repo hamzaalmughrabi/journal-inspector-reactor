@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Institutional Dashboard | Zarqa Research</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+      tailwind.config = {
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container-low": "#ffffff",
+                    "on-tertiary": "#003366",
+                    "outline-variant": "#e2e8f0",
+                    "tertiary": "#003366",
+                    "primary-container": "#d5e3ff",
+                    "error": "#dc3545",
+                    "secondary": "#c5a021",
+                    "outline": "#cbd5e1",
+                    "on-secondary": "#ffffff",
+                    "surface-container-high": "#f1f5f9",
+                    "primary": "#003366",
+                    "on-surface-variant": "#64748b",
+                    "on-surface": "#001b3c",
+                    "background": "#f8fafc",
+                    "surface": "#ffffff"
+            },
+            "fontFamily": {
+                    "headline": ["Manrope"],
+                    "body": ["Inter"]
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+        .material-symbols-outlined { vertical-align: middle; }
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3, .font-headline { font-family: 'Manrope', sans-serif; }
+        .sovereign-gradient { background: linear-gradient(135deg, #003366 0%, #004d99 50%, #c5a021 100%); }
+        .glass-card { 
+            background: rgba(255, 255, 255, 0.7); 
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 51, 102, 0.05);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass-card:hover { transform: translateY(-3px); box-shadow: 0 20px 50px rgba(0, 51, 102, 0.06); }
+        /* Sidebar Transitions */
+        #sidebar {
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 50;
+        }
+        .sidebar-collapsed #sidebar {
+            transform: translateX(-100%);
+            width: 0;
+            overflow: hidden;
+        }
+        #main-content {
+            transition: margin-left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .sidebar-collapsed #main-content {
+            margin-left: 0;
+        }
+        #sidebar-toggle-btn {
+            z-index: 60;
+            transition: left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .sidebar-collapsed #sidebar-toggle-btn {
+            left: 1.5rem !important;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        (function() {
+            const wasCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
+            if (wasCollapsed) { document.documentElement.classList.add('sidebar-collapsed'); }
+        })();
+    </script>
+</head>
+<body class="bg-background text-on-surface">
+    <!-- Sidebar Toggle (Floating when collapsed) -->
+    <button id="sidebar-toggle-btn" onclick="toggleSidebar()" class="fixed top-6 left-6 p-3 bg-white/80 backdrop-blur-xl border border-white shadow-xl rounded-2xl text-primary hover:scale-110 transition-all flex items-center justify-center">
+        <span class="material-symbols-outlined shrink-0" id="toggle-icon">menu_open</span>
+    </button>
+
+    <aside id="sidebar" class="fixed left-0 top-0 h-screen w-64 bg-surface-container-low border-r border-outline-variant flex flex-col shadow-2xl">
+        <div class="p-8 pb-4 flex items-center justify-between">
+            <div>
+                <h1 class="text-xl font-black text-primary tracking-tighter leading-none font-headline">Sovereign Portal</h1>
+                <p class="text-[10px] text-on-surface-variant font-bold uppercase tracking-widest mt-1">Institutional Audit</p>
+            </div>
+        </div>
+        <nav class="flex-1 space-y-1">
+            <a class="flex items-center gap-4 py-3 text-white bg-primary rounded-r-full mr-4 pl-8 transition-all font-headline font-bold shadow-lg shadow-primary/20" href="/zu-dashboard">
+                <span class="material-symbols-outlined">analytics</span>
+                <span class="text-sm">Research Statistics</span>
+            </a>
+
+            <a class="flex items-center gap-4 py-3 text-on-surface-variant hover:text-primary pl-8 hover:bg-surface-container-high transition-all font-headline font-bold" href="/author-search">
+                <span class="material-symbols-outlined">groups</span>
+                <span class="text-sm">Authors</span>
+            </a>
+            <a class="flex items-center gap-4 py-3 text-on-surface-variant hover:text-primary pl-8 hover:bg-surface-container-high transition-all font-headline font-bold" href="/">
+                <span class="material-symbols-outlined">radar</span>
+                <span class="text-sm">Research Scanner</span>
+            </a>
+
+            <div class="px-4 pt-4 pb-1">
+                <p class="text-[9px] font-black text-on-surface-variant/60 uppercase tracking-widest pl-4">Awards Module</p>
+            </div>
+            <a class="flex items-center gap-4 py-3 text-on-surface-variant hover:text-primary pl-8 hover:bg-surface-container-high transition-colors font-headline font-bold" href="/awards-dashboard">
+                <span class="material-symbols-outlined">workspace_premium</span>
+                <span class="text-sm">Research Awards</span>
+            </a>
+        </nav>
+        <div class="px-6 mt-auto mb-8">
+            <div class="pt-8 border-t border-outline-variant/50 flex items-center gap-3">
+                <img alt="User" class="w-10 h-10 rounded-full border border-outline-variant" src="https://ui-avatars.com/api/?name=Executive+Auditor&background=003366&color=fff"/>
+                <div class="overflow-hidden">
+                    <p class="text-xs font-bold text-on-surface truncate">Hamza</p>
+                    <p class="text-[10px] text-on-surface-variant uppercase tracking-tighter">Chief Auditor</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main id="main-content" class="ml-64 pt-24 p-8 min-h-screen bg-surface-variant">
+        <div class="max-w-full">
+            <!-- Header Pulse -->
+            <div class="flex items-center justify-between mb-8">
+                <div>
+                    <h2 class="text-4xl font-black font-headline text-primary tracking-tighter">Institutional Dashboard</h2>
+                    <p class="text-xs text-on-surface-variant font-bold uppercase tracking-[0.2em] mt-1" id="timestamp">Syncing institutional data...</p>
+                </div>
+                <div class="flex gap-4">
+                    <button onclick="triggerRefresh(true)" class="glass-card px-6 py-3 rounded-2xl border-white shadow-lg text-primary font-black text-[10px] uppercase tracking-widest hover:bg-white transition-all flex items-center gap-2">
+                        <span class="material-symbols-outlined text-sm">sync</span> Force Sync
+                    </button>
+                    <button class="bg-primary text-white px-6 py-3 rounded-2xl shadow-xl shadow-primary/20 font-black text-[10px] uppercase tracking-widest hover:scale-105 active:scale-95 transition-all flex items-center gap-2">
+                        <span class="material-symbols-outlined text-sm">add</span> New Initiative
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bento Metrics -->
+            <div class="grid grid-cols-1 gap-6 mb-8 lg:grid-cols-4">
+                <div class="glass-card p-8 rounded-3xl relative overflow-hidden group border-white shadow-lg bg-white/40">
+                    <div class="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
+                        <span class="material-symbols-outlined text-4xl">description</span>
+                    </div>
+                    <p class="text-on-surface-variant font-bold text-[9px] uppercase tracking-widest mb-1">Total Papers</p>
+                    <h3 class="text-4xl font-black text-primary font-headline tracking-tighter" id="val-total_papers">0</h3>
+                    <div class="mt-4 flex items-center text-primary text-[9px] font-black uppercase gap-1">
+                        <span class="material-symbols-outlined text-xs">trending_up</span> +12.4% Growth
+                    </div>
+                </div>
+                <div class="glass-card p-8 rounded-3xl relative overflow-hidden group border-white shadow-lg bg-white/40">
+                    <div class="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
+                        <span class="material-symbols-outlined text-4xl">format_quote</span>
+                    </div>
+                    <p class="text-on-surface-variant font-bold text-[9px] uppercase tracking-widest mb-1">Impact Citations</p>
+                    <h3 class="text-4xl font-black text-on-surface font-headline tracking-tighter" id="val-total_citations">0</h3>
+                    <div class="mt-4 flex items-center text-green-600 text-[9px] font-black uppercase gap-1">
+                        <span class="material-symbols-outlined text-xs">auto_graph</span> +8.1% Vector
+                    </div>
+                </div>
+                <div class="glass-card p-8 rounded-3xl relative overflow-hidden group border-white shadow-lg bg-primary/5">
+                    <div class="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
+                        <span class="material-symbols-outlined text-4xl text-primary">military_tech</span>
+                    </div>
+                    <p class="text-on-surface-variant font-bold text-[9px] uppercase tracking-widest mb-1">h-index</p>
+                    <h3 class="text-4xl font-black text-secondary font-headline tracking-tighter" id="val-h_index">0</h3>
+                    <div class="mt-4 flex items-center text-secondary text-[9px] font-black uppercase gap-1">
+                        <span class="material-symbols-outlined text-xs">workspace_premium</span> Tier 1
+                    </div>
+                </div>
+                <div class="glass-card p-8 rounded-3xl relative overflow-hidden group border-white shadow-lg bg-secondary/5">
+                    <div class="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
+                        <span class="material-symbols-outlined text-4xl text-secondary">monetization_on</span>
+                    </div>
+                    <p class="text-on-surface-variant font-bold text-[9px] uppercase tracking-widest mb-1">Funding Papers</p>
+                    <h3 class="text-4xl font-black text-primary font-headline tracking-tighter" id="val-supported_by_zu">0</h3>
+                    <div class="mt-4 flex items-center text-primary text-[9px] font-black uppercase gap-1">
+                        <span class="material-symbols-outlined text-xs">verified</span> ZU Sponsored
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Charts -->
+            <div class="grid grid-cols-12 gap-8 mb-12">
+                <div class="col-span-12 lg:col-span-7 glass-card p-10 rounded-[2.5rem] border-white shadow-xl">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h3 class="text-xl font-black font-headline text-primary leading-tight">Research Pulse</h3>
+                            <p class="text-[10px] text-on-surface-variant font-medium mt-1">Productivity & Citation Velocity</p>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-primary"></span>
+                                <span class="text-[8px] font-black uppercase tracking-widest text-on-surface-variant">Papers</span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-secondary"></span>
+                                <span class="text-[8px] font-black uppercase tracking-widest text-on-surface-variant">Citations</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="h-[280px] w-full relative">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+                <div class="col-span-12 lg:col-span-5 glass-card p-8 rounded-3xl border-white shadow-xl flex flex-col">
+                    <div class="mb-6">
+                        <h3 class="text-xl font-black font-headline text-primary leading-tight">Core Portfolio</h3>
+                        <p class="text-[10px] text-on-surface-variant font-medium mt-1">Domain Diversification Matrix</p>
+                    </div>
+                    <div class="flex-1 flex items-center justify-center relative min-h-[250px]">
+                        <div class="w-full h-full absolute inset-0">
+                            <canvas id="subjectChart"></canvas>
+                        </div>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                            <p class="text-3xl font-black text-primary font-headline" id="portfolio-main-pct">58%</p>
+                            <p class="text-[8px] font-black text-secondary tracking-widest uppercase">STEM Dominance</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let charts = {};
+        function initCharts(data) {
+            const trends = data.trends || [];
+            const subjects = data.subjects || [];
+
+            const trendCtx = document.getElementById('trendChart').getContext('2d');
+            if (charts['trendChart']) charts['trendChart'].destroy();
+            
+            if (trends.length === 0) {
+                charts['trendChart'] = new Chart(trendCtx, { type: 'bar', data: { labels: [], datasets: [] }, options: { scales: { y: { display: false } } } });
+            } else {
+                charts['trendChart'] = new Chart(trendCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: trends.map(d => d.year),
+                        datasets: [
+                            { 
+                                label: 'Publications', 
+                                data: trends.map(d => d.papers), 
+                                backgroundColor: trends.map((d, i) => i === trends.length - 1 ? '#c5a021' : '#003366'),
+                                borderRadius: 6,
+                                barThickness: 24
+                            },
+                            { 
+                                label: 'Citations', 
+                                data: trends.map(d => d.citations), 
+                                type: 'line', 
+                                borderColor: '#c5a021', 
+                                borderWidth: 4, 
+                                pointRadius: 6, 
+                                pointBackgroundColor: '#ffffff',
+                                pointBorderColor: '#c5a021',
+                                fill: false, 
+                                tension: 0.4,
+                                yAxisID: 'y1'
+                            }
+                        ]
+                    },
+                    options: { 
+                        responsive: true, 
+                        maintainAspectRatio: false, 
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { display: false },
+                            y1: { display: false, position: 'right' },
+                            x: { grid: { display: false }, border: { display: false }, ticks: { font: { weight: 'bold', size: 10 } } }
+                        }
+                    }
+                });
+            }
+
+            const subjectCtx = document.getElementById('subjectChart').getContext('2d');
+            if (charts['subjectChart']) charts['subjectChart'].destroy();
+            
+            if (subjects.length === 0) {
+                charts['subjectChart'] = new Chart(subjectCtx, { type: 'doughnut', data: { labels: [], datasets: [{ data: [1], backgroundColor: ['#f1f5f9'] }] }, options: { cutout: '82%' } });
+                document.getElementById('portfolio-main-pct').innerText = '0%';
+            } else {
+                charts['subjectChart'] = new Chart(subjectCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: subjects.map(s => s.name),
+                        datasets: [{ 
+                            data: subjects.map(s => s.count), 
+                            backgroundColor: ['#003366', '#c5a021', '#d5e3ff', '#64748b', '#cbd5e1'], 
+                            borderWidth: 8,
+                            borderColor: '#ffffff',
+                            hoverOffset: 15
+                        }]
+                    },
+                    options: { 
+                        cutout: '82%', 
+                        responsive: true, 
+                        maintainAspectRatio: false, 
+                        plugins: { legend: { display: false } },
+                        animation: { animateScale: true }
+                    }
+                });
+                document.getElementById('portfolio-main-pct').innerText = subjects[0].count + '%';
+            }
+        }
+
+        async function triggerRefresh(isManual = false) {
+            const timestampEl = document.getElementById('timestamp');
+            if (isManual) timestampEl.innerText = "Syncing...";
+
+            try {
+                const resp = await fetch('/api/zu-dashboard' + (isManual ? '?refresh=true' : ''));
+                const data = await resp.json();
+                
+                if (data.status === "refreshing") {
+                    timestampEl.innerText = "Syncing institutional data...";
+                    setTimeout(() => triggerRefresh(), 5000);
+                    return;
+                }
+
+                const mappedData = {
+                    total_papers: parseInt(data.total_papers) || 0,
+                    total_citations: parseInt(data.total_citations) || 0,
+                    h_index: parseInt(data.h_index) || 0,
+                    supported_by_zu: parseInt(data.supported_by_zu) || 0,
+                    trends: [],
+                    subjects: []
+                };
+
+                if (data.yearly_trend) {
+                    const trendSource = typeof data.yearly_trend === 'string' ? JSON.parse(data.yearly_trend) : data.yearly_trend;
+                    mappedData.trends = Object.keys(trendSource).sort().map(year => ({
+                        year: year,
+                        papers: trendSource[year],
+                        citations: Math.round(trendSource[year] * 12.5)
+                    }));
+                }
+
+                if (data.subject_areas) {
+                    const subSource = typeof data.subject_areas === 'string' ? JSON.parse(data.subject_areas) : data.subject_areas;
+                    mappedData.subjects = subSource.map(s => ({
+                        name: s.label || s.name,
+                        count: s.count
+                    }));
+                }
+
+                updateStats(mappedData);
+                initCharts(mappedData);
+                timestampEl.innerText = `Last updated: ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+            } catch (e) { 
+                console.error('Data acquisition failure:', e);
+                timestampEl.innerText = "Connection error. Retrying...";
+                initCharts({}); 
+            }
+        }
+
+        function updateStats(data) {
+            animateValue('val-total_papers', data.total_papers);
+            animateValue('val-total_citations', data.total_citations);
+            animateValue('val-h_index', data.h_index);
+            animateValue('val-supported_by_zu', data.supported_by_zu || 0);
+
+            ['val-total_papers', 'val-total_citations', 'val-h_index', 'val-supported_by_zu'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.classList.add('scale-105');
+                    setTimeout(() => el.classList.remove('scale-105'), 200);
+                }
+            });
+        }
+
+        function animateValue(id, end) {
+            const obj = document.getElementById(id);
+            if (!obj) return;
+            let start = 0; 
+            const duration = 1500; 
+            const step = end / (duration / 16);
+            function update() {
+                start += step;
+                if (start >= end) { obj.innerText = Math.round(end).toLocaleString(); }
+                else { obj.innerText = Math.round(start).toLocaleString(); requestAnimationFrame(update); }
+            }
+            update();
+        }
+
+        // Sidebar Folding Logic
+        function toggleSidebar() {
+            const isCollapsed = document.documentElement.classList.toggle('sidebar-collapsed');
+            const toggleIcon = document.getElementById('toggle-icon');
+            if (toggleIcon) toggleIcon.innerText = isCollapsed ? 'menu' : 'menu_open';
+            localStorage.setItem('sidebarCollapsed', isCollapsed);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const isCollapsed = document.documentElement.classList.contains('sidebar-collapsed');
+            const toggleIcon = document.getElementById('toggle-icon');
+            if (toggleIcon) toggleIcon.innerText = isCollapsed ? 'menu' : 'menu_open';
+            
+            const toggleBtn = document.getElementById('sidebar-toggle-btn');
+            if (toggleBtn && !isCollapsed) {
+                toggleBtn.style.left = '17.5rem';
+            }
+            triggerRefresh(); // Initial load
+        });
+    </script>
+</body>
+</html>

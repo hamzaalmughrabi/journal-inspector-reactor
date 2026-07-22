@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Research Awards | Sovereign Portal</title>
+    <meta name="description" content="Research Awards Module &mdash; manage Scopus-based award cycles, import papers, calculate and distribute research incentives."/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "primary":                "#003366",
+              "secondary":              "#c5a021",
+              "surface":                "#ffffff",
+              "surface-container-low":  "#ffffff",
+              "surface-container":      "#ffffff",
+              "surface-container-high": "#f1f5f9",
+              "surface-variant":        "#f8fafc",
+              "outline-variant":        "#e2e8f0",
+              "outline":                "#cbd5e1",
+              "on-surface":             "#001b3c",
+              "on-surface-variant":     "#64748b",
+              "on-primary":             "#ffffff",
+              "on-secondary":           "#ffffff",
+              "error":                  "#dc3545",
+              "success":                "#16a34a",
+              "warning":                "#d97706",
+              "background":             "#f8fafc",
+            },
+            fontFamily: { headline: ["Manrope"], body: ["Inter"] }
+          }
+        }
+      }
+    </script>
+    <style type="text/tailwindcss">
+        .material-symbols-outlined { font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; vertical-align: middle; }
+        body { font-family:'Inter',sans-serif; }
+        h1,h2,h3,.font-headline { font-family:'Manrope',sans-serif; }
+        .sovereign-gradient { background: linear-gradient(135deg,#003366 0%,#004d99 50%,#c5a021 100%); }
+        .glass-card {
+            background: rgba(255,255,255,0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(0,51,102,0.06);
+            transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+        }
+        .glass-card:hover { transform:translateY(-2px); box-shadow: 0 20px 40px rgba(0,51,102,0.06); }
+        #sidebar { transition: transform 0.4s cubic-bezier(0.4,0,0.2,1), width 0.4s; z-index:50; }
+        .sidebar-collapsed #sidebar { transform:translateX(-100%); width:0; overflow:hidden; }
+        #main-content { transition: margin-left 0.4s cubic-bezier(0.4,0,0.2,1); }
+        .sidebar-collapsed #main-content { margin-left:0; }
+        #sidebar-toggle-btn { z-index:60; transition: left 0.4s cubic-bezier(0.4,0,0.2,1); }
+        .sidebar-collapsed #sidebar-toggle-btn { left:1.5rem !important; }
+        ::-webkit-scrollbar { width:6px; }
+        ::-webkit-scrollbar-track { background:#f8fafc; }
+        ::-webkit-scrollbar-thumb { background:#e2e8f0; border-radius:10px; }
+        .tab-active { @apply bg-white shadow-sm text-primary; }
+        .tab-inactive { @apply text-on-surface-variant hover:text-primary transition-colors; }
+        .q1-badge { @apply px-2 py-0.5 bg-emerald-100 text-emerald-700 rounded-full text-[10px] font-black uppercase; }
+        .q2-badge { @apply px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full text-[10px] font-black uppercase; }
+        .q3-badge { @apply px-2 py-0.5 bg-amber-100 text-amber-700 rounded-full text-[10px] font-black uppercase; }
+        .q4-badge { @apply px-2 py-0.5 bg-rose-100 text-rose-700 rounded-full text-[10px] font-black uppercase; }
+        .na-badge  { @apply px-2 py-0.5 bg-slate-100 text-slate-500 rounded-full text-[10px] font-black uppercase; }
+        .status-open     { @apply px-2 py-0.5 bg-emerald-100 text-emerald-700 rounded-full text-[10px] font-bold; }
+        .status-closed   { @apply px-2 py-0.5 bg-rose-100 text-rose-700 rounded-full text-[10px] font-bold; }
+        .status-draft    { @apply px-2 py-0.5 bg-slate-100 text-slate-500 rounded-full text-[10px] font-bold; }
+        .status-finalized{ @apply px-2 py-0.5 bg-primary/10 text-primary rounded-full text-[10px] font-bold; }
+        .progress-bar { height:6px; border-radius:3px; background:#e2e8f0; overflow:hidden; }
+        .progress-fill { height:100%; border-radius:3px; background:linear-gradient(90deg,#003366,#c5a021); transition:width 0.4s ease; }
+        @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+        .fade-up { animation: fadeUp 0.4s ease forwards; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .spin { animation: spin 1s linear infinite; display:inline-block; }
+        .modal-overlay { position:fixed;inset:0;background:rgba(0,27,60,0.4);backdrop-filter:blur(4px);z-index:200; }
+        .modal-box {
+            position: fixed;
+            top: 5vh;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 210;
+            width: min(580px, 95vw);
+            height: 90vh;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            border-radius: 1.5rem;
+            overflow: hidden;
+            box-shadow: 0 25px 60px rgba(0,27,60,0.25);
+        }
+        .modal-body {
+            overflow-y: auto;
+            flex: 1 1 0;
+            min-height: 0;  /* critical: allows flex child to shrink & scroll */
+            padding: 1.5rem 2rem;
+        }
+        .modal-footer {
+            padding: 1rem 2rem;
+            border-top: 1px solid #e2e8f0;
+            background: white;
+            flex-shrink: 0;
+        }
+        .slide-panel { position:fixed;right:0;top:0;height:100%;width:min(520px,95vw);background:white;box-shadow:-20px 0 50px rgba(0,51,102,0.15);z-index:300;transform:translateX(100%);transition:transform 0.4s cubic-bezier(0.4,0,0.2,1);overflow-y:auto; }
+        .slide-panel.open { transform:translateX(0); }
+    </style>
+    <script>
+        (function() {
+            const c = localStorage.getItem('sidebarCollapsed') === 'true';
+            if (c) document.documentElement.classList.add('sidebar-collapsed');
+        })();
+    </script>
+</head>
+<body class="bg-background text-on-surface selection:bg-secondary/30">
+
+<!-- â”€â”€â”€â”€â”€ SIDEBAR TOGGLE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+<button id="sidebar-toggle-btn" onclick="toggleSidebar()"
+    class="fixed top-6 left-6 p-3 bg-white/80 backdrop-blur-xl border border-white shadow-xl rounded-2xl text-primary hover:scale-110 transition-all flex items-center justify-center">
+    <span class="material-symbols-outlined shrink-0" id="toggle-icon">menu_open</span>
+</button>
+
+<!-- â”€â”€â”€â”€â”€ SIDEBAR â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+<aside id="sidebar" class="fixed left-0 top-0 h-screen w-64 bg-surface-container-low border-r border-outline-variant flex flex-col shadow-2xl">
+    <div class="p-8 pb-4">
+        <h1 class="text-xl font-black text-primary tracking-tighter leading-none font-headline">Sovereign Portal</h1>
+        <p class="text-[10px] text-on-surface-variant font-bold uppercase tracking-widest mt-1">Institutional Audit</p>
+    </div>
+    <nav class="flex-1 space-y-1 overflow-y-auto">
+        <a class="flex items-center gap-4 py-3 text-on-surface-variant hover:text-primary pl-8 hover:bg-surface-container-high transition-colors font-headline font-bold" href="/zu-dashboard">
+            <span class="material-symbols-outlined">analytics</span><span class="text-sm">Research Statistics</span>
+        </a>
+        <a class="flex items-center gap-4 py-3 text-on-surface-variant hover:text-primary pl-8 hover:bg-surface-container-high transition-colors font-headline font-bold" href="/author-search">
+            <span class="material-symbols-outlined">groups</span><span class="text-sm">Authors</span>
+        </a>
+        <a class="flex items-center gap-4 py-3 text-on-surface-variant hover:text-primary pl-8 hover:bg-surface-container-high transition-colors font-headline font-bold" href="/">
+            <span class="material-symbols-outlined">travel_explore</span><span class="text-sm">Research Scanner</span>
+        </a>
+        <!-- Awards Section -->
+        <div class="px-4 pt-4 pb-1">
+            <p class="text-[9px] font-black text-on-surface-variant/60 uppercase tracking-widest pl-4">Awards Module</p>
+        </div>
+        <a id="nav-dashboard" class="flex items-center gap-4 py-3 text-white bg-primary rounded-r-full mr-4 pl-8 font-headline font-bold shadow-lg shadow-primary/20" href="#" onclick="showTab('dashboard')">
+            <span class="material-symbols-outlined">workspace_premium</span><span class="text-sm">Awards Dashboard</span>
+        </a>
+        <a id="nav-payment-runs" class="flex items-center gap-4 py-3 text-on-surface-variant hover:text-primary pl-8 hover:bg-surface-container-high transition-colors font-headline font-bold cursor-pointer" onclick="showTab('payment-runs')">
+            <span class="material-symbols-outlined">receipt_long</span><span class="text-sm">Payment Runs</span>
+        </a>
+        <a id="nav-import" class="flex items-center gap-4 py-3 text-on-surface-variant hover:text-primary pl-8 hover:bg-surface-container-high transition-colors font-headline font-bold cursor-pointer" onclick="showTab('import')">
+            <span class="material-symbols-outlined">cloud_download</span><span class="text-sm">Import from Scopus</span>
+        </a>
+        <a id="nav-papers" class="flex items-center gap-4 py-3 text-on-surface-variant hover:text-primary pl-8 hover:bg-surface-container-high transition-colors font-headline font-bold cursor-pointer" onclick="showTab('papers')">
+            <span class="material-symbols-outlined">article</span><span class="text-sm">Review Papers</span>
+        </a>
+        <a id="nav-policies" class="flex items-center gap-4 py-3 text-on-surface-variant hover:text-primary pl-8 hover:bg-surface-container-high transition-colors font-headline font-bold cursor-pointer" onclick="showTab('policies')">
+            <span class="material-symbols-outlined">gavel</span><span class="text-sm">Award Policies</span>
+        </a>
+        <a id="nav-results" class="flex items-center gap-4 py-3 text-on-surface-variant hover:text-primary pl-8 hover:bg-surface-container-high transition-colors font-headline font-bold cursor-pointer" onclick="showTab('results')">
+            <span class="material-symbols-outlined">payments</span><span class="text-sm">Award Results</span>
+        </a>
+        <a id="nav-settings" class="flex items-center gap-4 py-3 text-on-surface-variant hover:text-primary pl-8 hover:bg-surface-container-high transition-colors font-headline font-bold cursor-pointer" onclick="showTab('settings')">
+            <span class="material-symbols-outlined">settings</span><span class="text-sm">Scopus Settings</span>
+        </a>
+        <a id="nav-audit" class="flex items-center gap-4 py-3 text-on-surface-variant hover:text-primary pl-8 hover:bg-surface-container-high transition-colors font-headline font-bold cursor-pointer" onclick="showTab('audit')">
+            <span class="material-symbols-outlined">history</span><span class="text-sm">Audit Log</span>
+        </a>
+    </nav>
+    <div class="px-6 mt-auto mb-8">
+        <div class="pt-6 border-t border-outline-variant/50 flex items-center gap-3">
+            <img alt="User" class="w-10 h-10 rounded-full border border-outline-variant" src="https://ui-avatars.com/api/?name=Research+Admin&background=003366&color=fff"/>
+            <div class="overflow-hidden">
+                <p class="text-xs font-bold text-on-surface truncate">Admin</p>
+                <p class="text-[10px] text-on-surface-variant uppercase tracking-tighter">Awards Manager</p>
+            </div>
+        </div>
+    </div>
+</aside>
+
+<!-- â”€â”€â”€â”€â”€ TOP BAR â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+<header class="fixed top-0 right-0 w-[calc(100%-16rem)] z-40 bg-white/60 backdrop-blur-xl border-b border-outline-variant flex justify-between items-center px-8 h-20"
+    style="background:linear-gradient(to bottom,rgba(255,255,255,0.9),transparent)">
+    <nav class="flex items-center gap-2 text-[11px] font-headline tracking-widest text-on-surface-variant uppercase">
+        <span>Scientific Research</span>
+        <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+        <span class="text-secondary font-bold" id="breadcrumb-current">Awards Dashboard</span>
+    </nav>
+    <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2 bg-primary/5 border border-primary/10 px-3 py-1.5 rounded-full">
+            <span class="flex h-2 w-2 relative">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2 w-2 bg-secondary"></span>
+            </span>
+            <span class="text-[10px] font-bold text-primary tracking-wider uppercase">Awards Module Live</span>
+        </div>
+    </div>
+</header>
+
+<!-- â”€â”€â”€â”€â”€ MAIN CONTENT â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+<main id="main-content" class="ml-64 pt-20 min-h-screen bg-surface-variant">
+
+    <!-- â•گâ•گâ•گâ•گâ•گâ•گ TAB: DASHBOARD â•گâ•گâ•گâ•گâ•گâ•گ -->
+    <div id="tab-dashboard" class="p-8 fade-up">
+        <div class="mb-6 flex items-center justify-between">
+            <div>
+                <h2 class="text-3xl font-black font-headline tracking-tighter text-on-surface">&#127942; Research Awards Dashboard</h2>
+                <p class="text-sm text-on-surface-variant mt-1">Continuous live view — all papers from Scopus, all time.</p>
+            </div>
+            <button onclick="loadDashboard()" class="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-xl text-xs font-bold hover:bg-primary/90 transition-all">
+                <span class="material-symbols-outlined text-sm">refresh</span> Refresh
+            </button>
+        </div>
+
+        <!-- KPI Cards -->
+        <div id="kpi-cards" class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+            <div class="glass-card rounded-2xl p-6">
+                <p class="text-[10px] font-black uppercase tracking-widest text-on-surface-variant mb-2">Total Papers</p>
+                <p class="text-4xl font-black text-primary font-headline" id="kpi-total">&mdash;</p>
+                <p class="text-xs text-on-surface-variant mt-1">imported from Scopus</p>
+            </div>
+            <div class="glass-card rounded-2xl p-6">
+                <p class="text-[10px] font-black uppercase tracking-widest text-on-surface-variant mb-2">Unpaid Eligible</p>
+                <p class="text-4xl font-black text-success font-headline" id="kpi-eligible">&mdash;</p>
+                <p class="text-xs text-on-surface-variant mt-1">ready for payment</p>
+            </div>
+            <div class="glass-card rounded-2xl p-6">
+                <p class="text-[10px] font-black uppercase tracking-widest text-on-surface-variant mb-2">Paid Papers</p>
+                <p class="text-4xl font-black text-secondary font-headline" id="kpi-paid">&mdash;</p>
+                <p class="text-xs text-on-surface-variant mt-1">in a payment run</p>
+            </div>
+            <div class="glass-card rounded-2xl p-6">
+                <p class="text-[10px] font-black uppercase tracking-widest text-on-surface-variant mb-2">Total Distributed</p>
+                <p class="text-3xl font-black text-primary font-headline" id="kpi-value">&mdash;</p>
+                <p class="text-xs text-on-surface-variant mt-1">JD all-time</p>
+            </div>
+        </div>
+        <!-- Last Payment Run banner -->
+        <div id="last-run-banner" class="hidden mb-6 bg-primary/5 border border-primary/20 rounded-2xl px-6 py-4 flex items-center justify-between">
+            <div>
+                <p class="text-xs font-black uppercase tracking-widest text-primary mb-1">Last Payment Run</p>
+                <p class="text-sm font-bold text-on-surface" id="last-run-label">—</p>
+            </div>
+            <div class="text-right">
+                <p class="text-xs text-on-surface-variant" id="last-run-date">—</p>
+                <p class="text-sm font-black text-primary" id="last-run-amount">—</p>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="glass-card rounded-2xl p-6">
+                <h3 class="text-sm font-black font-headline text-primary mb-4">Quartile Distribution</h3>
+                <div class="h-64"><canvas id="quartile-chart"></canvas></div>
+            </div>
+            <div class="glass-card rounded-2xl p-6">
+                <h3 class="text-sm font-black font-headline text-primary mb-4">Award Status Breakdown</h3>
+                <div class="h-64"><canvas id="status-chart"></canvas></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════ TAB: PAYMENT RUNS ══════ -->
+    <div id="tab-payment-runs" class="p-8 hidden fade-up">
+        <div class="flex justify-between items-start mb-8">
+            <div>
+                <h2 class="text-3xl font-black font-headline tracking-tighter text-on-surface">Payment Runs</h2>
+                <p class="text-sm text-on-surface-variant mt-1">Trigger a payment run to mark all approved calculations as paid and generate a report.</p>
+            </div>
+            <button onclick="openPaymentRunModal()" class="sovereign-gradient text-white px-5 py-3 rounded-xl font-bold flex items-center gap-2 shadow-lg hover:scale-[1.02] transition-all">
+                <span class="material-symbols-outlined">payments</span> New Payment Run
+            </button>
+        </div>
+        <div id="payment-runs-list" class="space-y-4"></div>
+    </div>
+
+    <!-- ══════ TAB: IMPORT ══════ -->
+    <div id="tab-import" class="p-8 hidden fade-up">
+        <div class="mb-8">
+            <h2 class="text-3xl font-black font-headline tracking-tighter text-on-surface">Import from Scopus</h2>
+            <p class="text-sm text-on-surface-variant mt-1">Uses <code class="bg-primary/10 text-primary px-1.5 py-0.5 rounded font-mono text-xs">LOAD-DATE</code> (Scopus indexing date) &mdash; not publication year.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Import Form -->
+            <div class="glass-card rounded-2xl p-8">
+                <h3 class="text-sm font-black font-headline text-primary mb-6">Global Sync</h3>
+                <div class="space-y-4">
+                    <div class="bg-primary/5 border border-primary/20 rounded-xl p-4">
+                        <label class="text-[10px] font-black uppercase tracking-widest text-on-surface-variant mb-2 block">Scopus Query (from Settings → Global Start Date)</label>
+                        <code id="import-query" class="text-xs font-mono text-primary break-all">Loading...</code>
+                    </div>
+                    <div class="flex gap-3">
+                        <button onclick="previewImport()" class="flex-1 border-2 border-primary text-primary py-3 rounded-xl font-bold hover:bg-primary/5 transition-all flex items-center justify-center gap-2">
+                            <span class="material-symbols-outlined text-sm">preview</span> Preview (5 results)
+                        </button>
+                        <button onclick="startImport()" id="start-import-btn" class="flex-1 sovereign-gradient text-white py-3 rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg hover:scale-[1.02] transition-all">
+                            <span class="material-symbols-outlined text-sm">cloud_sync</span> Start Global Sync
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Import Progress -->
+            <div class="glass-card rounded-2xl p-8">
+                <h3 class="text-sm font-black font-headline text-primary mb-6">Import Progress</h3>
+                <div id="import-idle" class="text-center py-8 text-on-surface-variant">
+                    <span class="material-symbols-outlined text-5xl mb-3 block opacity-30">cloud_sync</span>
+                    <p class="text-sm">No active import. Click "Start Global Sync" to begin.</p>
+                </div>
+                <div id="import-progress" class="hidden">
+                    <div class="flex justify-between text-xs font-bold mb-2">
+                        <span class="text-on-surface-variant">Progress</span>
+                        <span id="prog-pct" class="text-primary">0%</span>
+                    </div>
+                    <div class="progress-bar mb-4"><div class="progress-fill" id="prog-bar" style="width:0%"></div></div>
+                    <div class="grid grid-cols-2 gap-3 mb-4">
+                        <div class="bg-surface-container-high rounded-xl p-3 text-center">
+                            <p class="text-2xl font-black text-primary" id="prog-new">0</p>
+                            <p class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold">New</p>
+                        </div>
+                        <div class="bg-surface-container-high rounded-xl p-3 text-center">
+                            <p class="text-2xl font-black text-secondary" id="prog-updated">0</p>
+                            <p class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold">Updated</p>
+                        </div>
+                        <div class="bg-surface-container-high rounded-xl p-3 text-center">
+                            <p class="text-2xl font-black text-on-surface-variant" id="prog-skipped">0</p>
+                            <p class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold">Skipped</p>
+                        </div>
+                        <div class="bg-surface-container-high rounded-xl p-3 text-center">
+                            <p class="text-2xl font-black text-error" id="prog-errors">0</p>
+                            <p class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold">Errors</p>
+                        </div>
+                    </div>
+                    <div class="text-xs text-on-surface-variant mb-3" id="prog-fetched">Fetched: 0 / ?</div>
+                    <div class="flex gap-2">
+                        <span id="prog-status-badge" class="px-3 py-1 bg-primary/10 text-primary rounded-full text-[10px] font-black uppercase tracking-widest">Running</span>
+                        <button onclick="stopImport()" id="stop-import-btn" class="px-4 py-1 bg-error/10 text-error rounded-full text-[10px] font-black uppercase tracking-widest hover:bg-error/20 transition-all">Stop</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Preview Results -->
+        <div id="preview-results" class="mt-6 glass-card rounded-2xl p-6 hidden">
+            <h3 class="text-sm font-black font-headline text-primary mb-4">Preview Results (first 5)</h3>
+            <div id="preview-list" class="space-y-3"></div>
+        </div>
+
+        <!-- Import History -->
+        <div class="mt-6 glass-card rounded-2xl p-6">
+            <h3 class="text-sm font-black font-headline text-primary mb-4">Import History</h3>
+            <div id="batch-history" class="space-y-3">
+                <p class="text-sm text-on-surface-variant">Loading history...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════ TAB: PAPERS ══════ -->
+    <div id="tab-papers" class="p-8 hidden fade-up">
+        <div class="flex justify-between items-start mb-6">
+            <div>
+                <h2 class="text-3xl font-black font-headline tracking-tighter text-on-surface">Imported Papers</h2>
+                <p class="text-sm text-on-surface-variant mt-1">Browse all research papers imported from Scopus.</p>
+            </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="bg-surface-container-high p-4 rounded-2xl mb-6 flex flex-wrap gap-4 items-center justify-between shadow-sm">
+            <div class="flex items-center gap-4 flex-wrap">
+                <input type="text" id="papers-search-input" onkeydown="if(event.key === 'Enter') { papersPage = 1; loadPapers(); }" placeholder="Search by title... (Press Enter)" class="bg-white border border-outline-variant rounded-xl px-4 py-2 text-sm font-bold focus:border-secondary outline-none w-64 shadow-sm">
+
+                <select id="papers-paid-filter" onchange="loadPapers()" class="bg-white border border-outline-variant rounded-xl px-3 py-2 text-sm font-bold focus:border-secondary outline-none">
+                    <option value="">All Papers</option>
+                    <option value="unpaid">Unpaid Only</option>
+                    <option value="paid">Paid Only</option>
+                </select>
+
+                <select id="papers-year-mismatch-filter" onchange="loadPapers()" class="bg-white border border-outline-variant rounded-xl px-3 py-2 text-sm font-bold focus:border-secondary outline-none">
+                    <option value="">All Years</option>
+                    <option value="mismatch">Mismatched Years Only</option>
+                </select>
+
+                <select id="papers-q-filter" onchange="loadPapers()" class="bg-white border border-outline-variant rounded-xl px-3 py-2 text-sm font-bold focus:border-secondary outline-none">
+                    <option value="">All Q</option>
+                    <option value="Q1">Q1</option>
+                    <option value="Q2">Q2</option>
+                    <option value="Q3">Q3</option>
+                    <option value="Q4">Q4</option>
+                </select>
+            </div>
+        </div>
+        <div class="glass-card rounded-2xl overflow-hidden">
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="border-b border-outline-variant bg-surface-container-high">
+                        <th class="text-left px-6 py-4 text-[10px] font-black uppercase tracking-widest text-on-surface-variant">Title</th>
+                        <th class="text-center px-4 py-4 text-[10px] font-black uppercase tracking-widest text-on-surface-variant">Year</th>
+                        <th class="text-left px-4 py-4 text-[10px] font-black uppercase tracking-widest text-on-surface-variant">Journal</th>
+                        <th class="text-center px-4 py-4 text-[10px] font-black uppercase tracking-widest text-on-surface-variant">Q</th>
+                        <th class="text-center px-4 py-4 text-[10px] font-black uppercase tracking-widest text-on-surface-variant">Load Date</th>
+                        <th class="text-center px-4 py-4 text-[10px] font-black uppercase tracking-widest text-on-surface-variant">Citations</th>
+                    </tr>
+                </thead>
+                <tbody id="papers-tbody">
+                    <tr><td colspan="8" class="text-center py-10 text-on-surface-variant">Loading papers...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="flex justify-between items-center mt-4">
+            <p class="text-xs text-on-surface-variant" id="papers-pagination-info">-</p>
+            <div class="flex gap-2">
+                <button onclick="changePapersPage(-1)" class="px-4 py-2 bg-white border border-outline-variant rounded-xl text-sm font-bold text-on-surface-variant hover:text-primary transition-all">&larr; Prev</button>
+                <button onclick="changePapersPage(1)"  class="px-4 py-2 bg-white border border-outline-variant rounded-xl text-sm font-bold text-on-surface-variant hover:text-primary transition-all">Next &rarr;</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════ TAB: POLICIES ══════ -->
+    <div id="tab-policies" class="p-8 hidden fade-up">
+        <div class="flex justify-between items-start mb-8">
+            <div>
+                <h2 class="text-3xl font-black font-headline tracking-tighter text-on-surface">Award Policies</h2>
+                <p class="text-sm text-on-surface-variant mt-1">Define flexible, stackable award rules. No code changes needed to add new criteria.</p>
+            </div>
+            <button onclick="openPolicyModal()" class="sovereign-gradient text-white px-5 py-3 rounded-xl font-bold flex items-center gap-2 shadow-lg hover:scale-[1.02] transition-all">
+                <span class="material-symbols-outlined">add_circle</span> Add Policy
+            </button>
+        </div>
+        <div id="policies-list" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+    </div>
+
+    <!-- ══════ TAB: RESULTS ══════ -->
+    <div id="tab-results" class="p-8 hidden fade-up">
+        <div class="flex justify-between items-start mb-6">
+            <div>
+                <h2 class="text-3xl font-black font-headline tracking-tighter text-on-surface">Award Results</h2>
+                <p class="text-sm text-on-surface-variant mt-1">Review calculated award amounts per researcher. Approve results, then create a Payment Run.</p>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="runCalculation()" class="sovereign-gradient text-white px-5 py-3 rounded-xl font-bold flex items-center gap-2 shadow-lg hover:scale-[1.02] transition-all">
+                    <span class="material-symbols-outlined">calculate</span> Run Calculation
+                </button>
+            </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="bg-surface-container-high p-4 rounded-2xl mb-6 flex flex-wrap gap-4 items-center justify-between shadow-sm">
+            <div class="flex items-center gap-4 flex-wrap">
+                <input type="text" id="results-search-input" oninput="renderResults()" placeholder="Search name or ID..." class="bg-white border border-outline-variant rounded-xl px-4 py-2 text-sm font-bold focus:border-secondary outline-none w-64 shadow-sm" />
+                
+                <select id="results-status-select" onchange="renderResults()" class="bg-white border border-outline-variant rounded-xl px-3 py-2 text-sm font-bold focus:border-secondary outline-none">
+                    <option value="">All Statuses</option>
+                    <option value="draft">Draft</option>
+                    <option value="approved">Approved</option>
+                    <option value="rejected">Rejected</option>
+                </select>
+
+                <select id="results-policy-select" onchange="renderResults()" class="bg-white border border-outline-variant rounded-xl px-3 py-2 text-sm font-bold focus:border-secondary outline-none">
+                    <option value="">All Policies</option>
+                    <!-- Populated dynamically -->
+                </select>
+
+                <select id="results-sort-select" onchange="renderResults()" class="bg-white border border-outline-variant rounded-xl px-3 py-2 text-sm font-bold focus:border-secondary outline-none">
+                    <option value="payout_desc">Payout (High to Low)</option>
+                    <option value="payout_asc">Payout (Low to High)</option>
+                    <option value="papers_desc">Most Papers</option>
+                    <option value="name_asc">Name (A-Z)</option>
+                </select>
+            </div>
+            
+            <button onclick="approveAllFiltered()" class="bg-success text-white px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-opacity-90 transition-all shadow-sm">
+                <span class="material-symbols-outlined text-sm">checklist</span> Approve All Filtered
+            </button>
+        </div>
+        
+        <!-- Calculation Progress Bar -->
+        <div id="calc-progress-container" class="hidden mb-6 glass-card rounded-2xl p-6 fade-up">
+            <div class="flex items-center justify-between mb-2">
+                <p class="text-sm font-bold text-primary">Calculating Awards...</p>
+                <p class="text-xs text-on-surface-variant font-mono">Please wait</p>
+            </div>
+            <div class="w-full bg-surface-container-highest rounded-full h-2 overflow-hidden">
+                <div class="bg-primary h-2 rounded-full w-full animate-[pulse_1s_ease-in-out_infinite]" style="width: 100%"></div>
+            </div>
+        </div>
+
+        <div class="glass-card rounded-2xl overflow-hidden p-6" id="results-container">
+            <div class="text-center py-10 text-on-surface-variant text-sm font-bold">Run calculation first to see results.</div>
+        </div>
+    </div>
+
+    <!-- ══════ TAB: SETTINGS ══════ -->
+    <div id="tab-settings" class="p-8 hidden fade-up">
+        <div class="mb-8">
+            <h2 class="text-3xl font-black font-headline tracking-tighter text-on-surface">Scopus API Settings</h2>
+            <p class="text-sm text-on-surface-variant mt-1">Configure your institution's Scopus API connection. Used for all imports.</p>
+        </div>
+        <div class="max-w-2xl">
+            <div class="glass-card rounded-2xl p-8 space-y-5">
+                <div>
+                    <label class="text-[10px] font-black uppercase tracking-widest text-on-surface-variant mb-2 block">AF-ID (Affiliation ID) *</label>
+                    <input id="s-afid" type="text" placeholder="e.g. 60042753" class="w-full bg-surface-container-high border border-outline-variant rounded-xl px-4 py-3 text-sm font-mono focus:border-secondary outline-none"/>
+                </div>
+                <div>
+                    <label class="text-[10px] font-black uppercase tracking-widest text-on-surface-variant mb-2 block">Scopus API Key *</label>
+                    <input id="s-apikey" type="password" placeholder="••••••••••••••••••••••••••••••" class="w-full bg-surface-container-high border border-outline-variant rounded-xl px-4 py-3 text-sm font-mono focus:border-secondary outline-none"/>
+                </div>
+                <div>
+                    <label class="text-[10px] font-black uppercase tracking-widest text-on-surface-variant mb-2 block">InstToken (optional)</label>
+                    <input id="s-insttoken" type="password" placeholder="Institution token for full-text access" class="w-full bg-surface-container-high border border-outline-variant rounded-xl px-4 py-3 text-sm font-mono focus:border-secondary outline-none"/>
+                </div>
+                <div>
+                    <label class="text-[10px] font-black uppercase tracking-widest text-on-surface-variant mb-2 block">Base URL</label>
+                    <input id="s-baseurl" type="text" value="https://api.elsevier.com/content/search/scopus" class="w-full bg-surface-container-high border border-outline-variant rounded-xl px-4 py-3 text-sm font-mono focus:border-secondary outline-none"/>
+                </div>
+                <div>
+                    <label class="text-[10px] font-black uppercase tracking-widest text-on-surface-variant mb-2 block">Global Start Date (LOAD-DATE AFT)</label>
+                    <input id="s-loaddate" type="date" value="2026-01-01" class="w-full bg-surface-container-high border border-outline-variant rounded-xl px-4 py-3 text-sm font-mono focus:border-secondary outline-none"/>
+                    <p class="text-[10px] text-on-surface-variant mt-1">Scopus imports will scan all papers loaded after this date.</p>
+                </div>
+                <div class="grid grid-cols-3 gap-4">
+                    <div>
+                        <label class="text-[10px] font-black uppercase tracking-widest text-on-surface-variant mb-2 block">Max Results/Page</label>
+                        <input id="s-maxresults" type="number" value="200" min="1" max="200" class="w-full bg-surface-container-high border border-outline-variant rounded-xl px-4 py-3 text-sm focus:border-secondary outline-none"/>
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-black uppercase tracking-widest text-on-surface-variant mb-2 block">Retry Attempts</label>
+                        <input id="s-retry" type="number" value="3" min="1" max="10" class="w-full bg-surface-container-high border border-outline-variant rounded-xl px-4 py-3 text-sm focus:border-secondary outline-none"/>
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-black uppercase tracking-widest text-on-surface-variant mb-2 block">Retry Delay (s)</label>
+                        <input id="s-delay" type="number" value="5" min="1" max="60" class="w-full bg-surface-container-high border border-outline-variant rounded-xl px-4 py-3 text-sm focus:border-secondary outline-none"/>
+                    </div>
+                </div>
+                <div id="settings-test-result" class="hidden p-4 rounded-xl text-sm font-medium"></div>
+                <div class="flex gap-3 pt-2">
+                    <button onclick="testScopusConnection()" class="flex-1 border-2 border-primary text-primary py-3 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-primary/5 transition-all">
+                        <span class="material-symbols-outlined text-sm">wifi_tethering</span> Test Connection
+                    </button>
+                    <button onclick="saveScopusSettings()" class="flex-1 sovereign-gradient text-white py-3 rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg hover:scale-[1.02] transition-all">
+                        <span class="material-symbols-outlined text-sm">save</span> Save Settings
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════ TAB: AUDIT LOG ══════ -->
+    <div id="tab-audit" class="p-8 hidden fade-up">
+        <div class="mb-8">
+            <h2 class="text-3xl font-black font-headline tracking-tighter text-on-surface">Audit Log</h2>
+            <p class="text-sm text-on-surface-variant mt-1">Complete history of all operations &mdash; imports, approvals, modifications, exports.</p>
+        </div>
+        <div class="glass-card rounded-2xl overflow-hidden">
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="border-b border-outline-variant bg-surface-container-high">
+                        <th class="text-left px-6 py-4 text-[10px] font-black uppercase tracking-widest text-on-surface-variant">Date / Time</th>
+                        <th class="text-left px-4 py-4 text-[10px] font-black uppercase tracking-widest text-on-surface-variant">Table</th>
+                        <th class="text-left px-4 py-4 text-[10px] font-black uppercase tracking-widest text-on-surface-variant">Record ID</th>
+                        <th class="text-center px-4 py-4 text-[10px] font-black uppercase tracking-widest text-on-surface-variant">Action</th>
+                        <th class="text-left px-4 py-4 text-[10px] font-black uppercase tracking-widest text-on-surface-variant">User</th>
+                    </tr>
+                </thead>
+                <tbody id="audit-tbody">
+                    <tr><td colspan="5" class="text-center py-10 text-on-surface-variant">Loading audit log...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</main>
+
+<!-- ══════ MODALS ══════ -->
+
+<!-- BATCH DETAILS MODAL -->
+<div id="batch-modal" class="hidden">
+    <div class="modal-overlay" onclick="closeBatchModal()"></div>
+    <div class="modal-box bg-white shadow-2xl fade-up" style="max-width: 800px;">
+        <div class="px-8 pt-7 pb-4 border-b border-outline-variant flex items-center justify-between flex-shrink-0">
+            <h3 class="text-xl font-black font-headline text-primary">Import Batch Details</h3>
+            <button onclick="closeBatchModal()" class="p-2 hover:bg-surface-container-high rounded-xl transition-all text-on-surface-variant">
+                <span class="material-symbols-outlined text-xl">close</span>
+            </button>
+        </div>
+        <div class="modal-body space-y-4">
+            <div id="batch-details-content" class="text-sm text-on-surface">Loading...</div>
+        </div>
+    </div>
+</div>
+
+<!-- PAYMENT RUN MODAL -->
+<div id="payment-run-modal" class="hidden">
+    <div class="modal-overlay" onclick="closePaymentRunModal()"></div>
+    <div class="modal-box bg-white shadow-2xl fade-up">
+        <div class="px-8 pt-7 pb-4 border-b border-outline-variant flex items-center justify-between flex-shrink-0">
+            <h3 class="text-xl font-black font-headline text-primary">New Payment Run</h3>
+            <button onclick="closePaymentRunModal()" class="p-2 hover:bg-surface-container-high rounded-xl transition-all text-on-surface-variant">
+                <span class="material-symbols-outlined text-xl">close</span>
+            </button>
+        </div>
+        <div class="modal-body space-y-4">
+            <div class="bg-primary/5 border border-primary/20 rounded-xl p-4 text-sm text-on-surface">
+                <p class="font-bold text-primary mb-1">ℹ️ What happens when you create a Payment Run?</p>
+                <ul class="list-disc pl-5 space-y-1 text-xs text-on-surface-variant">
+                    <li>All <strong>approved</strong> calculations that are not yet paid will be included</li>
+                    <li>They will be marked as <strong>paid</strong> and linked to this run</li>
+                    <li>A report will be available to download</li>
+                </ul>
+            </div>
+            <div>
+                <label class="text-[10px] font-black uppercase tracking-widest text-on-surface-variant mb-2 block">Run Label *</label>
+                <input id="pr-label" type="text" placeholder="e.g. July 2026 Payment" class="w-full bg-surface-container-high border border-outline-variant rounded-xl px-4 py-3 text-sm focus:border-secondary outline-none"/>
+            </div>
+            <div>
+                <label class="text-[10px] font-black uppercase tracking-widest text-on-surface-variant mb-2 block">Notes (optional)</label>
+                <textarea id="pr-notes" rows="2" placeholder="Any notes for this run..." class="w-full bg-surface-container-high border border-outline-variant rounded-xl px-4 py-3 text-sm focus:border-secondary outline-none resize-none"></textarea>
+            </div>
+        </div>
+        <div class="modal-footer flex gap-3">
+            <button onclick="closePaymentRunModal()" class="flex-1 border-2 border-outline text-on-surface-variant py-3 rounded-xl font-bold hover:bg-surface-container-high transition-all">Cancel</button>
+            <button onclick="savePaymentRun()" class="flex-1 sovereign-gradient text-white py-3 rounded-xl font-bold shadow-lg hover:scale-[1.02] transition-all">Create Payment Run</button>
+        </div>
+    </div>
+</div>
+
+<!-- POLICY MODAL -->
+<div id="policy-modal" class="hidden">
+    <div class="modal-overlay" onclick="closePolicyModal()"></div>
+    <div class="modal-box bg-white shadow-2xl fade-up">
+        <!-- Header -->
+        <div class="px-8 pt-7 pb-4 border-b border-outline-variant flex items-center justify-between flex-shrink-0">
+            <h3 class="text-xl font-black font-headline text-primary">Add Award Policy</h3>
+            <button onclick="closePolicyModal()" class="p-2 hover:bg-surface-container-high rounded-xl transition-all text-on-surface-variant">
+                <span class="material-symbols-outlined text-xl">close</span>
+            </button>
+        </div>
+        <!-- Scrollable Body -->
+        <div class="modal-body space-y-4">
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="text-[10px] font-black uppercase tracking-widest text-on-surface-variant mb-2 block">Policy Name *</label>
+                    <input id="p-name" type="text" placeholder="Q1 Journal Award" class="w-full bg-surface-container-high border border-outline-variant rounded-xl px-4 py-3 text-sm focus:border-secondary outline-none"/>
+                </div>
+                <div>
+                    <label class="text-[10px] font-black uppercase tracking-widest text-on-surface-variant mb-2 block">Policy Code *</label>
+                    <input id="p-code" type="text" placeholder="Q1_BASE" class="w-full bg-surface-container-high border border-outline-variant rounded-xl px-4 py-3 text-sm font-mono focus:border-secondary outline-none"/>
+                </div>
+            </div>
+            <div>
+                <label class="text-[10px] font-black uppercase tracking-widest text-on-surface-variant mb-2 block">Condition Type *</label>
+                <select id="p-condition-type" onchange="updateConditionUI()" class="w-full bg-surface-container-high border border-outline-variant rounded-xl px-4 py-3 text-sm focus:border-secondary outline-none">
+                    <option value="quartile">Quartile (Q1/Q2/Q3/Q4)</option>
+                    <option value="percentile">Percentile (Top X%)</option>
+                    <option value="citation_count">Citation Count (Min)</option>
+                    <option value="document_type">Document Type</option>
+                    <option value="open_access">Open Access</option>
+                    <option value="author_role">Author Role</option>
+                </select>
+            </div>
+            <div id="condition-value-ui">
+                <label class="text-[10px] font-black uppercase tracking-widest text-on-surface-variant mb-2 block">Condition Value *</label>
+                <select id="p-quartile" class="w-full bg-surface-container-high border border-outline-variant rounded-xl px-4 py-3 text-sm focus:border-secondary outline-none">
+                    <option value="Q1">Q1</option><option value="Q2">Q2</option>
+                    <option value="Q3">Q3</option><option value="Q4">Q4</option>
+                </select>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="text-[10px] font-black uppercase tracking-widest text-on-surface-variant mb-2 block">Award Amount (JD) *</label>
+                    <input id="p-amount" type="number" placeholder="5000" min="0" class="w-full bg-surface-container-high border border-outline-variant rounded-xl px-4 py-3 text-sm focus:border-secondary outline-none"/>
+                </div>
+                <div>
+                    <label class="text-[10px] font-black uppercase tracking-widest text-on-surface-variant mb-2 block">Priority (1 = highest)</label>
+                    <input id="p-priority" type="number" value="1" min="1" class="w-full bg-surface-container-high border border-outline-variant rounded-xl px-4 py-3 text-sm focus:border-secondary outline-none"/>
+                </div>
+            </div>
+            <div>
+                <label class="text-[10px] font-black uppercase tracking-widest text-on-surface-variant mb-2 block">Distribution Rule</label>
+                <select id="p-distribution" class="w-full bg-surface-container-high border border-outline-variant rounded-xl px-4 py-3 text-sm focus:border-secondary outline-none">
+                    <option value="equal">Equal share for all authors</option>
+                    <option value="first_author_extra">First author gets extra</option>
+                    <option value="corresponding_extra">Corresponding author gets extra</option>
+                    <option value="weighted_by_order">Weighted by author order</option>
+                </select>
+            </div>
+            <div class="flex items-center gap-6 bg-surface-container-high rounded-xl px-4 py-3">
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input id="p-combinable" type="checkbox" checked class="w-4 h-4 accent-primary"/>
+                    <span class="text-sm font-bold text-on-surface">Combinable with other policies</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input id="p-active" type="checkbox" checked class="w-4 h-4 accent-primary"/>
+                    <span class="text-sm font-bold text-on-surface">Active</span>
+                </label>
+            </div>
+        </div>
+        <!-- Sticky Footer -->
+        <div class="modal-footer flex gap-3">
+            <button onclick="closePolicyModal()" class="flex-1 border-2 border-outline text-on-surface-variant py-3 rounded-xl font-bold hover:bg-surface-container-high transition-all">Cancel</button>
+            <button onclick="savePolicy()" class="flex-1 sovereign-gradient text-white py-3 rounded-xl font-bold shadow-lg hover:scale-[1.02] transition-all">Save Policy</button>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div id="toast-container" class="fixed bottom-8 right-8 z-[999] flex flex-col gap-4"></div>
+
+<!-- ══════ JAVASCRIPT ══════ -->
+<script>
+const API = '/api/awards';
+let currentBatchId = null;
+let importPollInterval = null;
+let papersPage = 1;
+let _quartileChart = null;
+let _statusChart = null;
+let _scopusAfId = null;
+
+// ── SIDEBAR ──────────────────────────────────────────────────────────────────
+function toggleSidebar() {
+    const collapsed = document.documentElement.classList.toggle('sidebar-collapsed');
+    document.getElementById('toggle-icon').innerText = collapsed ? 'menu' : 'menu_open';
+    localStorage.setItem('sidebarCollapsed', collapsed);
+    const btn = document.getElementById('sidebar-toggle-btn');
+    if (btn) btn.style.left = collapsed ? '1.5rem' : '17.5rem';
+}
+document.addEventListener('DOMContentLoaded', () => {
+    const c = document.documentElement.classList.contains('sidebar-collapsed');
+    document.getElementById('toggle-icon').innerText = c ? 'menu' : 'menu_open';
+    const btn = document.getElementById('sidebar-toggle-btn');
+    if (btn && !c) btn.style.left = '17.5rem';
+    loadDashboard();
+});
+
+// ── TAB ROUTING ──────────────────────────────────────────────────────────────
+const TABS = ['dashboard','payment-runs','import','papers','policies','results','settings','audit'];
+const BREADCRUMBS = {
+    dashboard: 'Awards Dashboard', 'payment-runs': 'Payment Runs', import: 'Import from Scopus',
+    papers: 'Review Papers', policies: 'Award Policies', results: 'Award Results',
+    settings: 'Scopus Settings', audit: 'Audit Log'
+};
+function showTab(name) {
+    const inactiveClass = "flex items-center gap-4 py-3 text-on-surface-variant hover:text-primary pl-8 hover:bg-surface-container-high transition-colors font-headline font-bold cursor-pointer";
+    const activeClass = "flex items-center gap-4 py-3 text-white bg-primary rounded-r-full mr-4 pl-8 font-headline font-bold shadow-lg shadow-primary/20 cursor-pointer";
+    TABS.forEach(t => {
+        const el = document.getElementById(`tab-${t}`);
+        if (el) { el.classList.add('hidden'); el.classList.remove('fade-up'); }
+        const nav = document.getElementById(`nav-${t}`);
+        if (nav) nav.className = inactiveClass;
+    });
+    const active = document.getElementById(`tab-${name}`);
+    if (active) { active.classList.remove('hidden'); void active.offsetWidth; active.classList.add('fade-up'); }
+    const activeNav = document.getElementById(`nav-${name}`);
+    if (activeNav) activeNav.className = activeClass;
+    document.getElementById('breadcrumb-current').textContent = BREADCRUMBS[name] || name;
+    if (name === 'dashboard')     loadDashboard();
+    if (name === 'payment-runs')  loadPaymentRuns();
+    if (name === 'import')        loadImportTab();
+    if (name === 'papers')        loadPapers();
+    if (name === 'policies')      loadPolicies();
+    if (name === 'results')       loadResults();
+    if (name === 'settings')      loadSettings();
+    if (name === 'audit')         loadAudit();
+}
+
+// ── TOAST ────────────────────────────────────────────────────────────────────
+function toast(msg, type = 'info') {
+    const colors = { info:'bg-primary text-white', success:'bg-success text-white', error:'bg-error text-white', warning:'bg-warning text-white' };
+    const t = document.createElement('div');
+    t.className = `${colors[type]} px-5 py-3 rounded-2xl shadow-2xl text-sm font-bold flex items-center gap-3 fade-up max-w-sm`;
+    const icons = { info:'info', success:'check_circle', error:'error', warning:'warning' };
+    t.innerHTML = `<span class="material-symbols-outlined text-base">${icons[type]}</span>${msg}`;
+    document.getElementById('toast-container').appendChild(t);
+    setTimeout(() => t.remove(), 4000);
+}
+
+// ── FETCH HELPER ─────────────────────────────────────────────────────────────
+async function api(path, method = 'GET', body = null) {
+    const opts = { method, headers: { 'Content-Type': 'application/json' } };
+    if (body) opts.body = JSON.stringify(body);
+    const r = await fetch(`${API}${path}`, opts);
+    if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error(e.detail || `HTTP ${r.status}`); }
+    return r.json();
+}
+
+// ── DASHBOARD ────────────────────────────────────────────────────────────────
+async function loadDashboard() {
+    try {
+        const stats = await api('/dashboard/stats');
+        document.getElementById('kpi-total').textContent    = stats.total_papers.toLocaleString();
+        document.getElementById('kpi-eligible').textContent = (stats.unpaid_eligible_papers||0).toLocaleString();
+        document.getElementById('kpi-paid').textContent     = (stats.paid_papers||0).toLocaleString();
+        document.getElementById('kpi-value').textContent    = `${(stats.total_award_value || 0).toLocaleString()} JD`;
+        renderQuartileChart(stats.quartile_distribution);
+        renderStatusChart(stats);
+        if (stats.last_payment_run) {
+            const r = stats.last_payment_run;
+            document.getElementById('last-run-banner').classList.remove('hidden');
+            document.getElementById('last-run-label').textContent  = r.run_label;
+            document.getElementById('last-run-date').textContent   = new Date(r.run_date).toLocaleDateString();
+            document.getElementById('last-run-amount').textContent = `${(r.total_amount||0).toLocaleString()} JD — ${r.total_papers} papers`;
+        }
+    } catch(e) { console.error(e); }
+}
+
+// ── PAYMENT RUNS ─────────────────────────────────────────────────────────────
+async function loadPaymentRuns() {
+    try {
+        const data = await api('/payment-runs');
+        const runs = data.payment_runs || [];
+        const html = runs.length ? runs.map(r => `
+            <div class="glass-card rounded-2xl p-6 flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-3 mb-2">
+                        <h3 class="font-black text-on-surface font-headline">${r.run_label}</h3>
+                        <span class="status-finalized">finalized</span>
+                    </div>
+                    <p class="text-xs text-on-surface-variant font-mono">
+                        ${new Date(r.run_date).toLocaleDateString()} &mdash;
+                        <strong class="text-primary">${r.total_papers}</strong> papers,
+                        <strong class="text-secondary">${(r.total_amount||0).toLocaleString()} JD</strong>
+                    </p>
+                </div>
+                <button onclick="viewRunReport(${r.id})" class="flex items-center gap-2 px-4 py-2 border border-primary text-primary rounded-xl text-xs font-bold hover:bg-primary/5 transition-all">
+                    <span class="material-symbols-outlined text-sm">description</span> Report
+                </button>
+            </div>
+        `).join('') : '<p class="text-sm text-on-surface-variant text-center py-12">No payment runs yet.</p>';
+        document.getElementById('payment-runs-list').innerHTML = html;
+    } catch(e) { toast(e.message, 'error'); }
+}
+
+function openPaymentRunModal() { document.getElementById('payment-run-modal').classList.remove('hidden'); }
+function closePaymentRunModal() { document.getElementById('payment-run-modal').classList.add('hidden'); }
+
+async function savePaymentRun() {
+    const label = document.getElementById('pr-label').value.trim();
+    const notes = document.getElementById('pr-notes').value.trim();
+    if (!label) { toast('Please enter a run label', 'warning'); return; }
+    try {
+        await api('/payment-runs', 'POST', { run_label: label, notes: notes || null });
+        closePaymentRunModal();
+        loadPaymentRuns();
+        toast('Payment Run created successfully', 'success');
+    } catch(e) { toast(e.message, 'error'); }
+}
+
+async function viewRunReport(runId) {
+    try {
+        const data = await api(`/payment-runs/${runId}/report`);
+        const run = data.run;
+        const details = data.details || [];
+        let csv = 'Author,Paper,Amount\n' + details.map(d => `"${d.full_name}","${d.paper_title}","${d.net_amount}"`).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `run_${runId}.csv`;
+        a.click();
+    } catch(e) { toast(e.message, 'error'); }
+}
+
+// ── CHARTS ───────────────────────────────────────────────────────────────────
+function renderQuartileChart(dist) {
+    const ctx = document.getElementById('quartile-chart');
+    if (!ctx) return;
+    if (_quartileChart) _quartileChart.destroy();
+    _quartileChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Q1','Q2','Q3','Q4','N/A'],
+            datasets: [{ data: [dist.Q1||0, dist.Q2||0, dist.Q3||0, dist.Q4||0, dist['N/A']||0],
+                backgroundColor: ['#16a34a','#003366','#d97706','#dc3545','#94a3b8'],
+                borderWidth: 0, hoverOffset: 8 }]
+        },
+        options: { responsive:true, maintainAspectRatio:false, plugins: { legend: { position:'right' } } }
+    });
+}
+
+function renderStatusChart(stats) {
+    const ctx = document.getElementById('status-chart');
+    if (!ctx) return;
+    if (_statusChart) _statusChart.destroy();
+    _statusChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Eligible','Ineligible','Pending'],
+            datasets: [{
+                data: [stats.eligible_papers||0, stats.ineligible_papers||0, (stats.total_papers - stats.eligible_papers - stats.ineligible_papers)||0],
+                backgroundColor: ['#16a34a','#dc3545','#94a3b8'],
+                borderRadius: 8
+            }]
+        },
+        options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}} }
+    });
+}
+
+// ── IMPORT ────────────────────────────────────────────────────────────────────
+async function loadImportTab() {
+    try {
+        const s = await api('/scopus-settings');
+        _scopusAfId = s.af_id || null;
+        const loadDate = s.global_load_date_from || '2026-01-01';
+        const afId = _scopusAfId || 'YOUR_AF_ID';
+        document.getElementById('import-query').textContent = `AF-ID(${afId}) AND LOAD-DATE AFT ${loadDate}`;
+    } catch(e) {}
+    loadBatchHistory();
+}
+
+async function previewImport() {
+    try {
+        const data = await api('/import/preview', 'POST', {});
+        document.getElementById('preview-results').classList.remove('hidden');
+        const html = (data.preview || []).map(e => `
+            <div class="bg-surface-container-high rounded-xl p-4">
+                <p class="font-bold text-sm text-on-surface">${e['dc:title'] || 'Untitled'}</p>
+                <p class="text-xs text-on-surface-variant mt-1 font-mono">
+                    EID: ${e.eid || '—'} | Load Date: <span class="text-primary font-bold">${e['load-date'] || '—'}</span> | Citations: ${e['citedby-count'] || 0}
+                </p>
+            </div>
+        `).join('') || '<p class="text-sm text-on-surface-variant">No results found.</p>';
+        document.getElementById('preview-list').innerHTML = `<p class="text-xs text-on-surface-variant mb-3">Query: <code class="text-primary">${data.query}</code> — Total: <strong>${data.total}</strong></p>${html}`;
+        toast(`Found ${data.total} papers`, 'success');
+    } catch(e) { toast(e.message, 'error'); }
+}
+
+async function startImport() {
+    if (!confirm('Start global sync? This may take several minutes.')) return;
+    try {
+        const data = await api('/import/start', 'POST', {});
+        currentBatchId = data.batch_id;
+        document.getElementById('import-idle').classList.add('hidden');
+        document.getElementById('import-progress').classList.remove('hidden');
+        toast('Global sync started!', 'success');
+        importPollInterval = setInterval(pollImportStatus, 3000);
+    } catch(e) { toast(e.message, 'error'); }
+}
+
+async function pollImportStatus() {
+    if (!currentBatchId) return;
+    try {
+        const s = await api(`/import/batches/${currentBatchId}`);
+        document.getElementById('prog-pct').textContent = `${s.progress || 0}%`;
+        document.getElementById('prog-bar').style.width = `${s.progress || 0}%`;
+        document.getElementById('prog-new').textContent = s.new || 0;
+        document.getElementById('prog-updated').textContent = s.updated || 0;
+        document.getElementById('prog-status-badge').textContent = s.status || 'running';
+        if (['completed','failed'].includes(s.status)) {
+            clearInterval(importPollInterval);
+            importPollInterval = null;
+            toast('Import finished!', 'success');
+            loadBatchHistory();
+        }
+    } catch(e) { console.error(e); }
+}
+
+async function loadBatchHistory() {
+    try {
+        const data = await api('/import/batches');
+        const batches = data.batches || [];
+        document.getElementById('batch-history').innerHTML = batches.map(b => `
+            <div class="bg-surface-container-high rounded-xl px-4 py-3">
+                <p class="text-xs font-bold text-on-surface">${b.status.toUpperCase()} - ${b.total_new} new papers</p>
+            </div>
+        `).join('') || '<p class="text-sm text-on-surface-variant">No history.</p>';
+    } catch(e) {}
+}
+
+// ── PAPERS ───────────────────────────────────────────────────────────────────
+async function loadPapers() {
+    const paid = document.getElementById('papers-paid-filter').value;
+    const url = `/papers?page=${papersPage}&paid=${paid}`;
+    try {
+        const data = await api(url);
+        document.getElementById('papers-tbody').innerHTML = (data.papers || []).map(p => {
+            const loadYear = p.load_date ? p.load_date.substring(0, 4) : null;
+            const isMismatch = loadYear && loadYear !== String(p.pub_year);
+            const mismatchBadge = isMismatch ? `<span class="ml-2 inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-error/10 text-error border border-error/20 uppercase tracking-wider">Belong to ${p.pub_year} published in ${loadYear}</span>` : '';
+            return `
+            <tr class="border-b border-outline-variant">
+                <td class="px-6 py-4">
+                    <div class="flex items-center flex-wrap gap-2">
+                        <span>${p.title}</span>
+                        ${mismatchBadge}
+                    </div>
+                </td>
+                <td class="px-4 py-4 text-center">${p.pub_year}</td>
+                <td class="px-4 py-4">${p.journal_name || '—'}</td>
+                <td class="px-4 py-4 text-center">${p.quartile || '—'}</td>
+                <td class="px-4 py-4 text-center">${p.load_date ? p.load_date.split('T')[0] : '—'}</td>
+                <td class="px-4 py-4 text-center">${p.citation_count || 0}</td>
+            </tr>
+        `}).join('');
+    } catch(e) { toast(e.message, 'error'); }
+}
+
+function changePapersPage(dir) {
+    papersPage = Math.max(1, papersPage + dir);
+    loadPapers();
+}
+
+// ── POLICIES ─────────────────────────────────────────────────────────────────
+async function loadPolicies() {
+    const data = await api('/policies');
+    document.getElementById('policies-list').innerHTML = (data.policies || []).map(p => `
+        <div class="glass-card rounded-2xl p-6">
+            <h3 class="font-black text-on-surface">${p.policy_name}</h3>
+            <p class="text-xs text-primary font-bold">${(p.award_amount||0).toLocaleString()} JD</p>
+        </div>
+    `).join('');
+}
+
+function openPolicyModal() { document.getElementById('policy-modal').classList.remove('hidden'); }
+function closePolicyModal() { document.getElementById('policy-modal').classList.add('hidden'); }
+
+function updateConditionUI() {
+    const type = document.getElementById('p-condition-type').value;
+    const ui = document.getElementById('condition-ui');
+    const templates = {
+        quartile: `<label class="text-[10px] font-black uppercase tracking-widest text-on-surface-variant mb-2 block">Quartile</label>
+            <select id="p-quartile" class="w-full bg-surface-container-high border border-outline-variant rounded-xl px-4 py-3 text-sm focus:border-secondary outline-none">
+                <option>Q1</option><option>Q2</option><option>Q3</option><option>Q4</option></select>`,
+        percentile: `<label class="text-[10px] font-black uppercase tracking-widest text-on-surface-variant mb-2 block">Max Percentile (e.g. 10 = Top 10%)</label>
+            <input id="p-percentile" type="number" value="10" min="1" max="100" class="w-full bg-surface-container-high border border-outline-variant rounded-xl px-4 py-3 text-sm focus:border-secondary outline-none"/>`,
+        citation_count: `<label class="text-[10px] font-black uppercase tracking-widest text-on-surface-variant mb-2 block">Minimum Citations</label>
+            <input id="p-citations" type="number" value="50" min="0" class="w-full bg-surface-container-high border border-outline-variant rounded-xl px-4 py-3 text-sm focus:border-secondary outline-none"/>`,
+        document_type: `<label class="text-[10px] font-black uppercase tracking-widest text-on-surface-variant mb-2 block">Document Type(s) (comma separated)</label>
+            <input id="p-doctypes" type="text" value="Article, Review" class="w-full bg-surface-container-high border border-outline-variant rounded-xl px-4 py-3 text-sm font-mono focus:border-secondary outline-none"/>`,
+        open_access: `<label class="text-[10px] font-black uppercase tracking-widest text-on-surface-variant mb-2 block">Must be Open Access?</label>
+            <select id="p-oa" class="w-full bg-surface-container-high border border-outline-variant rounded-xl px-4 py-3 text-sm focus:border-secondary outline-none"><option value="true">Yes</option><option value="false">No</option></select>`,
+        author_role: `<label class="text-[10px] font-black uppercase tracking-widest text-on-surface-variant mb-2 block">Required Role</label>
+            <select id="p-role" class="w-full bg-surface-container-high border border-outline-variant rounded-xl px-4 py-3 text-sm focus:border-secondary outline-none"><option value="corresponding">Corresponding Author</option><option value="first">First Author</option><option value="any">Any Author</option></select>`,
+    };
+    ui.innerHTML = templates[type] || '';
+}
+
+function buildConditionValue() {
+    const type = document.getElementById('p-condition-type').value;
+    if (type === 'quartile') return { quartile: document.getElementById('p-quartile')?.value };
+    if (type === 'percentile') return { max_percentile: parseInt(document.getElementById('p-percentile')?.value || 10) };
+    if (type === 'citation_count') return { min_citations: parseInt(document.getElementById('p-citations')?.value || 0) };
+    if (type === 'document_type') return { types: document.getElementById('p-doctypes')?.value.split(',').map(s => s.trim()) };
+    if (type === 'open_access') return { is_open_access: document.getElementById('p-oa')?.value === 'true' };
+    if (type === 'author_role') return { role: document.getElementById('p-role')?.value };
+    return {};
+}
+
+async function savePolicy() {
+    const body = {
+        policy_name: document.getElementById('p-name').value,
+        policy_code: document.getElementById('p-code').value,
+        condition_type: document.getElementById('p-condition-type').value,
+        condition_value: buildConditionValue(),
+        award_amount: parseFloat(document.getElementById('p-amount').value || 0),
+        priority: parseInt(document.getElementById('p-priority').value || 1),
+        distribution_rule: document.getElementById('p-distribution').value,
+        is_combinable: document.getElementById('p-combinable').checked,
+        is_active: document.getElementById('p-active').checked,
+        currency: 'JD'
+    };
+    if (!body.policy_name || !body.policy_code) { toast('Name and code required', 'warning'); return; }
+    try {
+        await api('/policies', 'POST', body);
+        closePolicyModal();
+        loadPolicies();
+        toast('Policy saved', 'success');
+    } catch(e) { toast(e.message, 'error'); }
+}
+
+async function deletePolicy(id) {
+    if (!confirm('Delete this policy?')) return;
+    try { await api(`/policies/${id}`, 'DELETE'); loadPolicies(); toast('Policy deleted', 'success'); }
+    catch(e) { toast(e.message, 'error'); }
+}
+
+// â”€â”€ RESULTS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+window.currentAwardResults = [];
+
+async function loadResults() {
+    let url = `/calculations/authors`;
+
+    try {
+        const data = await api(url);
+        window.currentAwardResults = data.authors || [];
+        
+        // Populate Policy Filter
+        const policies = new Set();
+        window.currentAwardResults.forEach(a => a.papers.forEach(p => policies.add(p.policy_name)));
+        const policySelect = document.getElementById('results-policy-select');
+        policySelect.innerHTML = '<option value="">All Policies</option>' + 
+            Array.from(policies).sort().map(p => `<option value="${p}">${p}</option>`).join('');
+
+        renderResults();
+    } catch(e) { toast(e.message, 'error'); }
+}
+
+function renderResults() {
+    const search = document.getElementById('results-search-input').value.toLowerCase();
+    const statusFilter = document.getElementById('results-status-select').value.toLowerCase();
+    const policyFilter = document.getElementById('results-policy-select').value;
+    const sortVal = document.getElementById('results-sort-select').value;
+
+    let filteredAuthors = [];
+
+    // Filter Authors & Papers
+    window.currentAwardResults.forEach(author => {
+        // Author level search filter
+        const matchSearch = search === '' || 
+                            (author.full_name || '').toLowerCase().includes(search) || 
+                            (author.scopus_author_id || '').toLowerCase().includes(search);
+        
+        if (!matchSearch) return;
+
+        // Paper level filters
+        let filteredPapers = author.papers.filter(p => {
+            if (statusFilter && (p.status || '').toLowerCase() !== statusFilter) return false;
+            if (policyFilter && p.policy_name !== policyFilter) return false;
+            return true;
+        });
+
+        if (filteredPapers.length > 0) {
+            // Clone author object and assign filtered papers
+            let a = { ...author, papers: filteredPapers };
+            // Recalculate totals for the filtered view
+            a.filtered_total_award = a.papers.reduce((sum, p) => sum + (p.net_amount || 0), 0);
+            a.filtered_paper_count = a.papers.length;
+            
+            // Count pending drafts for bulk actions
+            a.pending_drafts = a.papers.filter(p => p.status === 'draft').length;
+            filteredAuthors.push(a);
+        }
+    });
+
+    // Sort
+    filteredAuthors.sort((a, b) => {
+        if (sortVal === 'payout_desc') return b.filtered_total_award - a.filtered_total_award;
+        if (sortVal === 'payout_asc') return a.filtered_total_award - b.filtered_total_award;
+        if (sortVal === 'papers_desc') return b.filtered_paper_count - a.filtered_paper_count;
+        if (sortVal === 'name_asc') return (a.full_name||'').localeCompare(b.full_name||'');
+        return 0;
+    });
+
+    // Render HTML (Accordion style)
+    const html = filteredAuthors.map((a, index) => {
+        const accordionId = `author-acc-${index}`;
+        
+        const papersHtml = a.papers.map(p => `
+            <div class="flex justify-between items-center text-xs py-2 border-b border-outline-variant/30 last:border-0 hover:bg-black/5 transition-colors px-2 -mx-2 rounded">
+                <div class="flex-1 truncate pr-4 font-medium" title="${p.paper_title}">${p.paper_title}</div>
+                <div class="w-32 text-center"><span class="px-2 py-0.5 rounded border border-outline-variant bg-surface text-[9px] font-black text-on-surface-variant truncate block w-full" title="${p.policy_name}">${p.policy_name}</span></div>
+                <div class="w-24 text-right font-black text-primary">${(p.net_amount||0).toLocaleString()} JD</div>
+                <div class="w-24 text-center"><span class="${statusColor(p.status)} px-2 py-0.5 rounded-full text-[9px] font-black uppercase">${p.status}</span></div>
+                <div class="w-24 flex justify-end gap-1">
+                    <button onclick="approveCalc(${p.calc_id},'approved')" class="p-1 hover:bg-success/10 text-success rounded transition-all" title="Approve"><span class="material-symbols-outlined text-sm">check_circle</span></button>
+                    <button onclick="approveCalc(${p.calc_id},'rejected')" class="p-1 hover:bg-error/10 text-error rounded transition-all" title="Reject"><span class="material-symbols-outlined text-sm">cancel</span></button>
+                </div>
+            </div>
+        `).join('');
+
+        let bulkButtons = '';
+        if (a.pending_drafts > 0) {
+            bulkButtons = `
+                <div class="flex gap-2">
+                    <button onclick="bulkApproveAuthor('${a.scopus_author_id}')" class="text-[10px] font-bold bg-success text-white px-3 py-1.5 rounded flex items-center gap-1 hover:bg-opacity-80 transition-all"><span class="material-symbols-outlined text-xs">done_all</span> Approve ${a.pending_drafts} Drafts</button>
+                    <button onclick="bulkRejectAuthor('${a.scopus_author_id}')" class="text-[10px] font-bold bg-error text-white px-3 py-1.5 rounded flex items-center gap-1 hover:bg-opacity-80 transition-all"><span class="material-symbols-outlined text-xs">close</span> Reject ${a.pending_drafts} Drafts</button>
+                </div>
+            `;
+        }
+
+        return `
+        <div class="bg-surface-container rounded-2xl mb-4 border border-outline-variant shadow-sm overflow-hidden transition-all duration-300">
+            <!-- Accordion Header -->
+            <div class="flex justify-between items-center p-5 cursor-pointer hover:bg-black/5 transition-colors" onclick="toggleAccordion('${accordionId}')">
+                <div class="flex items-center gap-4">
+                    <div class="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center font-bold text-sm">
+                        ${(a.full_name||'U')[0]}
+                    </div>
+                    <div>
+                        <div class="text-lg font-black text-on-surface tracking-tight">${a.full_name || 'Unknown Author'}</div>
+                        <div class="text-xs font-bold text-on-surface-variant flex items-center gap-3">
+                            <span><span class="opacity-60">Scopus ID:</span> ${a.scopus_author_id || 'N/A'}</span>
+                            <span><span class="opacity-60">Papers:</span> ${a.filtered_paper_count}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-right flex items-center gap-6">
+                    <div>
+                        <div class="text-[10px] uppercase font-black text-on-surface-variant tracking-widest">Total Payout</div>
+                        <div class="text-xl font-black text-primary">${(a.filtered_total_award||0).toLocaleString()} <span class="text-sm">JD</span></div>
+                    </div>
+                    <span id="icon-${accordionId}" class="material-symbols-outlined text-outline-variant transition-transform duration-300">expand_more</span>
+                </div>
+            </div>
+            
+            <!-- Accordion Body -->
+            <div id="${accordionId}" class="hidden border-t border-outline-variant bg-white">
+                <div class="p-5">
+                    <div class="flex justify-between items-center mb-4">
+                        <h4 class="text-xs font-black uppercase text-on-surface-variant tracking-widest">Itemized Awards</h4>
+                        ${bulkButtons}
+                    </div>
+                    <div class="space-y-1">
+                        ${papersHtml}
+                    </div>
+                </div>
+            </div>
+        </div>
+        `;
+    }).join('') || `<div class="text-center py-10 text-on-surface-variant text-sm font-bold">No results found matching your filters.</div>`;
+    
+    document.getElementById('results-container').innerHTML = html;
+}
+
+function toggleAccordion(id) {
+    const el = document.getElementById(id);
+    const icon = document.getElementById(`icon-${id}`);
+    if (el.classList.contains('hidden')) {
+        el.classList.remove('hidden');
+        icon.classList.add('rotate-180');
+    } else {
+        el.classList.add('hidden');
+        icon.classList.remove('rotate-180');
+    }
+}
+
+async function bulkApproveAuthor(scopusId) {
+    if(!confirm('Approve all pending drafts for this author?')) return;
+    await _bulkActionAuthor(scopusId, 'approved');
+}
+
+async function bulkRejectAuthor(scopusId) {
+    if(!confirm('Reject all pending drafts for this author?')) return;
+    await _bulkActionAuthor(scopusId, 'rejected');
+}
+
+async function _bulkActionAuthor(scopusId, status) {
+    const author = window.currentAwardResults.find(a => a.scopus_author_id === scopusId);
+    if (!author) return;
+    
+    const draftIds = author.papers.filter(p => p.status === 'draft').map(p => p.calc_id);
+    if (draftIds.length === 0) return;
+
+    try {
+        const promises = draftIds.map(id => api(`/awards/calculations/${id}/status`, 'PUT', { status: status }));
+        await Promise.all(promises);
+        toast(`Successfully ${status} ${draftIds.length} papers.`, 'success');
+        await loadResults();
+    } catch(e) {
+        toast(`Error: ${e.message}`, 'error');
+    }
+}
+
+async function approveAllFiltered() {
+    const search = document.getElementById('results-search-input').value.toLowerCase();
+    const statusFilter = document.getElementById('results-status-select').value.toLowerCase();
+    const policyFilter = document.getElementById('results-policy-select').value;
+    
+    // Gather all calc_ids that are 'draft' AND currently visible in the filtered view
+    let draftIdsToApprove = [];
+    
+    window.currentAwardResults.forEach(author => {
+        const matchSearch = search === '' || 
+                            (author.full_name || '').toLowerCase().includes(search) || 
+                            (author.scopus_author_id || '').toLowerCase().includes(search);
+        
+        if (!matchSearch) return;
+
+        author.papers.forEach(p => {
+            if (statusFilter && (p.status || '').toLowerCase() !== statusFilter) return;
+            if (policyFilter && p.policy_name !== policyFilter) return;
+            if (p.status === 'draft') {
+                draftIdsToApprove.push(p.calc_id);
+            }
+        });
+    });
+
+    if (draftIdsToApprove.length === 0) {
+        toast('No visible draft papers to approve.', 'warning');
+        return;
+    }
+
+    if(!confirm(`Are you sure you want to approve ${draftIdsToApprove.length} pending draft papers matching your current filters?`)) return;
+
+    try {
+        // Send in batches to avoid overwhelming the server with thousands of requests if there are many
+        const batchSize = 50;
+        let processed = 0;
+        for (let i = 0; i < draftIdsToApprove.length; i += batchSize) {
+            const batch = draftIdsToApprove.slice(i, i + batchSize);
+            await Promise.all(batch.map(id => api(`/awards/calculations/${id}/status`, 'PUT', { status: 'approved' })));
+            processed += batch.length;
+        }
+        toast(`Successfully approved ${processed} papers.`, 'success');
+        await loadResults();
+    } catch(e) {
+        toast(`Error: ${e.message}`, 'error');
+    }
+}
+
+
+async function runCalculation() {
+    if (!confirm('Run global award calculation? Unpaid eligible papers will be calculated.')) return;
+    
+    const progressContainer = document.getElementById('calc-progress-container');
+    const resultsContainer = document.getElementById('results-container');
+    
+    progressContainer.classList.remove('hidden');
+    resultsContainer.classList.add('opacity-50', 'pointer-events-none');
+    
+    try {
+        const data = await api('/calculate', 'POST');
+        toast(`Calculated ${data.calculated || 0} papers`, 'success');
+        await loadResults();
+    } catch(e) { 
+        toast(e.message, 'error'); 
+    } finally {
+        progressContainer.classList.add('hidden');
+        resultsContainer.classList.remove('opacity-50', 'pointer-events-none');
+    }
+}
+
+async function approveCalc(id, status) {
+    try {
+        await api(`/calculations/${id}/approve`, 'PATCH', { status });
+        toast(`Award ${status}`, status === 'approved' ? 'success' : 'warning');
+        loadResults();
+    } catch(e) { toast(e.message, 'error'); }
+}
+
+// â”€â”€ SETTINGS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+async function loadSettings() {
+    try {
+        const data = await api('/scopus-settings');
+        if (data.af_id) document.getElementById('s-afid').value = data.af_id;
+        if (data.base_url) document.getElementById('s-baseurl').value = data.base_url;
+        if (data.max_results) document.getElementById('s-maxresults').value = data.max_results;
+        if (data.retry_attempts) document.getElementById('s-retry').value = data.retry_attempts;
+        if (data.retry_delay_sec) document.getElementById('s-delay').value = data.retry_delay_sec;
+        if (data.global_load_date_from) document.getElementById('s-loaddate').value = data.global_load_date_from;
+    } catch(e) {}
+}
+
+async function saveScopusSettings() {
+    const body = {
+        af_id: document.getElementById('s-afid').value,
+        api_key: document.getElementById('s-apikey').value,
+        inst_token: document.getElementById('s-insttoken').value || null,
+        base_url: document.getElementById('s-baseurl').value,
+        max_results: parseInt(document.getElementById('s-maxresults').value),
+        retry_attempts: parseInt(document.getElementById('s-retry').value),
+        retry_delay_sec: parseInt(document.getElementById('s-delay').value),
+        global_load_date_from: document.getElementById('s-loaddate').value || '2026-01-01'
+    };
+    if (!body.af_id || !body.api_key) { toast('AF-ID and API Key are required', 'warning'); return; }
+    try {
+        await api('/scopus-settings', 'PUT', body);
+        toast('Settings saved successfully', 'success');
+    } catch(e) { toast(e.message, 'error'); }
+}
+
+async function testScopusConnection() {
+    const body = {
+        af_id: document.getElementById('s-afid').value,
+        api_key: document.getElementById('s-apikey').value,
+        inst_token: document.getElementById('s-insttoken').value || null,
+        base_url: document.getElementById('s-baseurl').value,
+        max_results: 1, retry_attempts: 1, retry_delay_sec: 1
+    };
+    const resEl = document.getElementById('settings-test-result');
+    resEl.classList.remove('hidden');
+    resEl.className = 'p-4 rounded-xl text-sm font-medium bg-primary/5 text-primary';
+    resEl.innerHTML = '<span class="spin material-symbols-outlined">sync</span> Testing connection...';
+    try {
+        const data = await api('/scopus-settings/test', 'POST', body);
+        resEl.className = `p-4 rounded-xl text-sm font-medium ${data.success ? 'bg-success/10 text-success' : 'bg-error/10 text-error'}`;
+        resEl.textContent = data.message;
+    } catch(e) {
+        resEl.className = 'p-4 rounded-xl text-sm font-medium bg-error/10 text-error';
+        resEl.textContent = e.message;
+    }
+}
+
+// â”€â”€ AUDIT â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+async function loadAudit() {
+    try {
+        const data = await api('/audit-logs');
+        const logs = data.logs || [];
+        const html = logs.map(l => `
+            <tr class="border-b border-outline-variant hover:bg-surface-container-high transition-colors">
+                <td class="px-6 py-3 text-xs font-mono text-on-surface-variant">${new Date(l.created_at).toLocaleString()}</td>
+                <td class="px-4 py-3 text-xs font-bold">${l.table_name || '&mdash;'}</td>
+                <td class="px-4 py-3 text-xs font-mono text-on-surface-variant">${l.record_id || '&mdash;'}</td>
+                <td class="px-4 py-3 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${actionColor(l.action)}">${l.action}</span></td>
+                <td class="px-4 py-3 text-xs text-on-surface-variant">${l.user_id || 'system'}</td>
+            </tr>
+        `).join('') || `<tr><td colspan="5" class="text-center py-10 text-on-surface-variant">No audit records yet.</td></tr>`;
+        document.getElementById('audit-tbody').innerHTML = html;
+    } catch(e) { toast(e.message, 'error'); }
+}
+
+function actionColor(a) {
+    return { import:'bg-primary/10 text-primary', approve:'bg-success/10 text-success',
+             reject:'bg-error/10 text-error', delete:'bg-error/10 text-error',
+             update:'bg-warning/10 text-warning', modify:'bg-warning/10 text-warning' }[a] || 'bg-slate-100 text-slate-500';
+}
+
+function statusColor(s) {
+    if(s === 'approved') return 'bg-success/20 text-success';
+    if(s === 'rejected') return 'bg-error/20 text-error';
+    if(s === 'paid') return 'bg-primary/20 text-primary';
+    return 'bg-outline-variant/30 text-on-surface-variant';
+}
+
+// â”€â”€ INIT â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+document.addEventListener('DOMContentLoaded', async () => {
+    showTab('dashboard');
+    updateConditionUI();
+    // Pre-load AF-ID so query previews are accurate
+    try {
+        const s = await api('/scopus-settings');
+        if (s && s.af_id) {
+            _scopusAfId = s.af_id;
+            console.log('AF-ID loaded:', _scopusAfId);
+        }
+    } catch(e) { /* not yet configured */ }
+});
+
+function closeBatchModal() {
+    document.getElementById('batch-modal').classList.add('hidden');
+}
+
+async function showBatchDetails(batchId) {
+    document.getElementById('batch-modal').classList.remove('hidden');
+    const content = document.getElementById('batch-details-content');
+    content.innerHTML = '<p>Loading details...</p>';
+    try {
+        const data = await api(`/import/batches/${batchId}`);
+        const logHtml = (data.log || []).map(line => `<div class="font-mono text-[10px] text-error mb-1">${line.replace(/</g, '&lt;')}</div>`).join('');
+        content.innerHTML = `
+            <div class="space-y-4">
+                <div>
+                    <h4 class="text-xs font-bold text-on-surface-variant uppercase tracking-widest mb-1">Batch ID</h4>
+                    <p class="font-mono text-sm">${data.batch_id || batchId}</p>
+                </div>
+                <div>
+                    <h4 class="text-xs font-bold text-on-surface-variant uppercase tracking-widest mb-1">Scopus Query</h4>
+                    <code class="font-mono text-xs bg-surface-container-high p-2 rounded-lg block break-all text-primary">${data.query || data.scopus_query || 'Unknown'}</code>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="bg-surface-container-high p-3 rounded-xl">
+                        <p class="text-[10px] uppercase text-on-surface-variant font-bold">Status</p>
+                        <p class="text-sm font-black mt-1 ${statusColor(data.status)} px-2 py-1 inline-block rounded-md uppercase tracking-wide">${data.status}</p>
+                    </div>
+                    <div class="bg-surface-container-high p-3 rounded-xl">
+                        <p class="text-[10px] uppercase text-on-surface-variant font-bold">Fetched / Total</p>
+                        <p class="text-sm font-black mt-1 text-on-surface">${data.fetched || data.total_fetched || 0} / ${data.total || '?'}</p>
+                    </div>
+                    <div class="bg-surface-container-high p-3 rounded-xl">
+                        <p class="text-[10px] uppercase text-on-surface-variant font-bold">New / Updated</p>
+                        <p class="text-sm font-black mt-1 text-on-surface">${data.new || data.total_new || 0} / ${data.updated || data.total_updated || 0}</p>
+                    </div>
+                    <div class="bg-surface-container-high p-3 rounded-xl">
+                        <p class="text-[10px] uppercase text-on-surface-variant font-bold">Errors</p>
+                        <p class="text-sm font-black mt-1 text-error">${data.errors || data.total_errors || 0}</p>
+                    </div>
+                </div>
+                ${data.error_log ? `
+                <div>
+                    <h4 class="text-xs font-bold text-error uppercase tracking-widest mb-2">Fatal Error</h4>
+                    <pre class="bg-error/10 text-error p-3 rounded-xl font-mono text-[10px] whitespace-pre-wrap">${data.error_log.replace(/</g, '&lt;')}</pre>
+                </div>
+                ` : ''}
+                ${logHtml ? `
+                <div>
+                    <h4 class="text-xs font-bold text-warning uppercase tracking-widest mb-2">Entry Errors</h4>
+                    <div class="bg-surface-container-highest p-3 rounded-xl max-h-40 overflow-y-auto">${logHtml}</div>
+                </div>
+                ` : ''}
+            </div>
+        `;
+    } catch(e) {
+        content.innerHTML = `<p class="text-error">Error loading details: ${e.message}</p>`;
+    }
+}
+</script>
+</body>
+</html>
+
